@@ -26,7 +26,8 @@
     get text() { return t('ics.text'); }
   };
   const ANZAHL_VERSUCHE = 5;
-  const BILD = { start: 0, kaese: 1, wo: 2, zusage: 3, teil: 4, spiel: 5, rang: 6, schluss: 7 };
+  /* Reihenfolge (Vasco 2026-11-21): Die Käsekick-Seite (s2) kommt nach der Zusage im Tischfussball (s4). Auf dem Nein-Weg (Seite «absage») wird sie nie gezeigt. */
+  const BILD = { start: 0, wo: 1, zusage: 2, kaese: 3, teil: 4, spiel: 5, rang: 6, schluss: 7 };
   const ANZAHL_BILDER = 8;
   const NAME_MAX = KK.GRENZEN.NAME;
   const spruchNein = (i) => t('nein.s' + (i + 1));
@@ -74,7 +75,7 @@
   const klemme = (v, a, b) => Math.min(b, Math.max(a, v));
   const reduziert = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const warte = (ms) => new Promise((r) => setTimeout(r, reduziert() ? 0 : ms));
-  const bilder = ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'].map($);
+  const bilder = ['s1', 's3', 's4', 's2', 's5', 's6', 's7', 's8'].map($);
   const balken = Array.from(document.querySelectorAll('.story__balken progress'));
   const story = $('story');
   const schluessel = (n) => String(n || '').trim().toLocaleLowerCase('de-CH');
@@ -296,6 +297,28 @@
   $('ueberspringen').addEventListener('click', () => { if (idx === BILD.spiel) zeige(BILD.rang); });
   $('weiter').addEventListener('click', weiter);
   $('zurueck').addEventListener('click', zurueck);
+  /* Wischen (Vasco 2026-11-21): links vor, rechts zurück, über dieselben Wege wie die Knöpfe (weiter(), zurueck()). Es gilt nur, wo der Knopf sichtbar und frei ist.
+     Kein Wischen im Tischfussball, im Punktespiel, im Bilderkarussell, in Feldern, im offenen Lichtkasten und auf der Absage. Touch-Ereignisse statt Zeiger-Ereignisse:
+     Chrome bricht Zeiger-Ereignisse ab, sobald es ein Rollen beginnt. Waagrecht gilt ab 60 px und mehr als doppelt so weit wie senkrecht; wer dabei rollte, wischt nicht. */
+  (function wischen() {
+    const bahn = $('bahn'); let w = null;
+    const frei = (k) => { const b = $(k); return !b.hidden && !b.disabled; };
+    bahn.addEventListener('touchstart', (e) => {
+      const ziel = e.target.closest ? e.target : e.target.parentElement;
+      if (e.touches.length !== 1 || (ziel && ziel.closest('input, textarea, select, summary, .feld, .felder, .feld__leeren, .bilderfolge, #spielfeld, #tisch, .spiel__feld'))) { w = null; return; }
+      const t0 = e.touches[0]; w = { x: t0.clientX, y: t0.clientY, st: bilder[idx].scrollTop, idx };
+    }, { passive: true });
+    bahn.addEventListener('touchcancel', () => { w = null; }, { passive: true });
+    bahn.addEventListener('touchend', (e) => {
+      const s = w; w = null;
+      if (!s || e.changedTouches.length !== 1 || s.idx !== idx) return;
+      if (idx === BILD.zusage || idx === BILD.spiel || !$('absage').hidden || document.querySelector('dialog[open]')) return;
+      const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy) || bilder[idx].scrollTop !== s.st) return;
+      if (dx < 0 && frei('weiter')) weiter();
+      else if (dx > 0 && frei('zurueck')) zurueck();
+    }, { passive: true });
+  })();
   document.addEventListener('keydown', (ev) => {
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
     if (ev.target.closest && ev.target.closest('input, select, textarea, summary, #spielfeld, .bilderfolge__bahn, dialog[open]')) return;

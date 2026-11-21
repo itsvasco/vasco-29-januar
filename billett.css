@@ -103,7 +103,6 @@ body { color: var(--ink); }
 .billett__abschnitt > p { margin: 0; }
 .billett__tag { font-family: var(--font-display); font-weight: 800; font-size: var(--text-xl); line-height: 1.1; letter-spacing: -.02em; color: var(--ink); }
 .billett__zeit { font-size: var(--text-md); font-weight: 600; color: var(--k9-holz); }
-.billett__preis { font-size: var(--text-md); color: var(--ink-muted); }
 .weiterleitung { padding-inline: var(--rand); }
 @container story (max-height: 700px) {
   .billett__titel { font-size: var(--text-3xl); }

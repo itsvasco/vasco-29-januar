@@ -13,8 +13,8 @@
   const k = (s, g, e, p) => { D.gsw[s] = g; D.en[s] = e; D.pt[s] = p; };
 
   /* ---------- Seite, Kopf, Fuss ---------- */
-  k('titel', `De Vasco wird 35: Käsekick`, `Vasco turns 35: Käsekick`, `O Vasco faz 35 anos: Käsekick`);
-  k('beschreibung', `De Vasco wird 35 und fiirt am 29. Januar 2027 am Käsekick.`, `Vasco turns 35 and celebrates on 29 January 2027 at the Käsekick.`, `O Vasco faz 35 anos e festeja a 29 de janeiro de 2027 no Käsekick.`);
+  k('titel', `De Vasco wird 35`, `Vasco turns 35`, `O Vasco faz 35 anos`);
+  k('beschreibung', `Ich fiire am 29. Januar 2027 min 35. Geburtstag. Chumm doch verbi.`, `I'm celebrating my 35th birthday on 29 January 2027. Come along.`, `Festejo os meus 35 anos a 29 de janeiro de 2027. Aparece.`);
   k('ballone', `Ballön platzt:`, `Balloons popped:`, `Balões rebentados:`);
   k('zurueck', `Zrugg`, `Back`, `Voltar`);
   k('weiter', `Witer`, `Next`, `Seguinte`);
@@ -106,9 +106,9 @@
   k('wo.ende', `Und gang wänn's dir passt.`, `Go whenever you like.`, `E vai quando te der jeito.`);
   k('wo.uhr@aria-label', `Es Zifferblatt. De Zeiger staht uf 19:30 Uhr.`, `A clock face. The hands show 19:30.`, `Um mostrador de relógio. Os ponteiros marcam as 19:30.`);
   k('wo.uhr1', `Ab 19:30`, `From 19:30`, `A partir das 19:30`);
-  k('wo.uhr2', `Um 21:30 Uhr isch Aamäldeschluss.`, `Registration closes at 21:30.`, `As inscrições fecham às 21:30.`);
+  k('wo.uhr2', `Um 21:30 Uhr isch Aamäldeschluss fürs Turnier.`, `Registration for the tournament closes at 21:30.`, `As inscrições para o torneio fecham às 21:30.`);
   k('wo.zug@aria-label', `Es Züügli fahrt is Bahnhöfli Wipkingen ii. Am vordere Fenschter luegt de Vasco als Lokführer use.`, `A little train rolls into Wipkingen station. Vasco looks out of the front window as the driver.`, `Um comboiozinho entra na estação de Wipkingen. Na janela da frente, o Vasco espreita como maquinista.`);
-  k('wo.zug1', `S'Finale isch vor Mitternacht`, `The final is before midnight`, `A final é antes da meia-noite`);
+  k('wo.zug1', `Vor Mitternacht isch meischtens Schluss`, `Usually over before midnight`, `Costuma acabar antes da meia-noite`);
   k('wo.park1', `Parkiere`, `Parking`, `Estacionamento`);
   k('wo.park2', `Kei Parkplatz. Blaui Zone und Parkhüüser i de Nöchi.`, `No parking of our own. Blue zone and car parks nearby.`, `Sem estacionamento próprio. Zona azul e parques perto.`);
   k('wo.karte@aria-label', `Chli Charte. Vom Bahnhof Wipkingen gahsch zwei Minute zu Fuess zum TFCZ-Clublokal a de Landenbergstrasse.`, `A small map. From Wipkingen station it's a two-minute walk to the TFCZ club on Landenbergstrasse.`, `Um mapa pequeno. Da estação de Wipkingen são dois minutos a pé até ao clube do TFCZ, na Landenbergstrasse.`);
@@ -187,7 +187,7 @@
 
   /* ---------- Kalender (.ics, Google), WhatsApp ---------- */
   k('ics.titel', `De Vasco fiirt: Käsekick im TFCZ`, `Vasco's birthday: Käsekick at the TFCZ`, `Festa do Vasco: Käsekick no TFCZ`);
-  k('ics.text', `Käsekick, s'Plauschturnier vom Tischfussball Club Züri, mit Walliser Raclette. Ab 19:30 Uhr, Aamäldeschluss 21:30 Uhr. S'Finale isch vor Mitternacht.`, `Käsekick, the fun tournament of the Tischfussball Club Zürich, with Valais raclette. From 19:30, registration closes at 21:30. The final is before midnight.`, `Käsekick, o torneio de diversão do Tischfussball Club Zürich, com raclette do Valais. A partir das 19:30, inscrições até às 21:30. A final é antes da meia-noite.`);
+  k('ics.text', `Käsekick, s'Plauschturnier vom Tischfussball Club Züri, mit Walliser Raclette. Ab 19:30 Uhr, Aamäldeschluss fürs Turnier 21:30 Uhr. S'Finale isch vor Mitternacht.`, `Käsekick, the fun tournament of the Tischfussball Club Zürich, with Valais raclette. From 19:30, registration for the tournament closes at 21:30. The final is before midnight.`, `Käsekick, o torneio de diversão do Tischfussball Club Zürich, com raclette do Valais. A partir das 19:30, inscrições para o torneio até às 21:30. A final é antes da meia-noite.`);
   k('ics.alarm', `Morn isch Käsekick`, `Käsekick is tomorrow`, `O Käsekick é amanhã`);
   k('wa.text', `Hey, de Vasco wird 35 und fiiret am Käsekick. Chumm doch au. {url}`, `Hey, Vasco turns 35 and is celebrating at the Käsekick. Come along. {url}`, `Olá, o Vasco faz 35 anos e festeja no Käsekick. Vem também. {url}`);
 
