@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const D = window.TEXTE.D;
-  D.gsw['kopf9.titel'] = 'Dis *Billett* für de Käsekick.';
-  D.en['kopf9.titel'] = 'Your *ticket* to the Käsekick.';
-  D.pt['kopf9.titel'] = 'O teu *bilhete* para o Käsekick.';
+  D.gsw['kopf9.titel'] = 'Dis *Billett* für min Geburtstag.';
+  D.en['kopf9.titel'] = 'Your *ticket* to my birthday.';
+  D.pt['kopf9.titel'] = 'O teu *bilhete* para o meu aniversário.';
 })();
