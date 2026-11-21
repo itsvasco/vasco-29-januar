@@ -1,0 +1,141 @@
+/* ============================================================
+   Theme „Vasco · Taubenblau" — Farben und Elevation
+   ERZEUGT aus tokens/tokens.json — nicht von Hand ändern.
+   Änderungen gehören in tokens.json, danach: npm run tokens
+   ============================================================ */
+/* Standard-Theme. Dunkel ist der Standardmodus. */
+:root,
+:root[data-theme="vasco"]{
+  --surface-base: #19242E;
+  --surface-raised: #222D36;
+  --surface-overlay: #2A3540;
+  --border-subtle: #333C43;
+  --border-strong: #68737D;
+  --ink: #CDD5DD;
+  --ink-muted: #A8B2BC;
+  --ink-faint: #9CA6AF;
+  --accent: #9BADC0;
+  --accent-lift: #ABBDCE;
+  --accent-soft: #2C343C;
+  --accent-soft-lift: #363E46;
+  --accent-ink: #161B20;
+  --accent-hover: #B6C6D7;
+  --state-pass: #8EBF9E;
+  --state-fail: #DB9789;
+  --state-warn: #D2B27C;
+  --focus: #9BADC0;
+  --ton-1: #92A7BC;
+  --ton-2: #A1A98E;
+  --ton-3: #B2A384;
+  --ton-4: #C29A8D;
+  --ton-5: #B19EAC;
+  --ton-6: #93AAAB;
+}
+
+/* Umschaltung über data-mode. */
+:root[data-mode="light"]{
+  --surface-base: #E9F1F9;
+  --surface-raised: #F5FAFE;
+  --surface-overlay: #DEE8F0;
+  --border-subtle: #CFD9E2;
+  --border-strong: #7C8892;
+  --ink: #1C2832;
+  --ink-muted: #485765;
+  --ink-faint: #51616F;
+  --accent: #496076;
+  --accent-lift: #576E85;
+  --accent-soft: #D1DAE3;
+  --accent-soft-lift: #E0E7EE;
+  --accent-ink: #F7FBFE;
+  --accent-hover: #394F65;
+  --state-pass: #386A4B;
+  --state-fail: #984839;
+  --state-warn: #75571F;
+  --focus: #496076;
+  --ton-1: #556C82;
+  --ton-2: #656D50;
+  --ton-3: #786744;
+  --ton-4: #875D4F;
+  --ton-5: #766271;
+  --ton-6: #556E70;
+}
+:root[data-mode="dark"]{
+  --surface-base: #19242E;
+  --surface-raised: #222D36;
+  --surface-overlay: #2A3540;
+  --border-subtle: #333C43;
+  --border-strong: #68737D;
+  --ink: #CDD5DD;
+  --ink-muted: #A8B2BC;
+  --ink-faint: #9CA6AF;
+  --accent: #9BADC0;
+  --accent-lift: #ABBDCE;
+  --accent-soft: #2C343C;
+  --accent-soft-lift: #363E46;
+  --accent-ink: #161B20;
+  --accent-hover: #B6C6D7;
+  --state-pass: #8EBF9E;
+  --state-fail: #DB9789;
+  --state-warn: #D2B27C;
+  --focus: #9BADC0;
+  --ton-1: #92A7BC;
+  --ton-2: #A1A98E;
+  --ton-3: #B2A384;
+  --ton-4: #C29A8D;
+  --ton-5: #B19EAC;
+  --ton-6: #93AAAB;
+}
+
+/* Teilbaum mit festem Modus (data-modus-fest="hell" | "dunkel"), etwa ein Blatt Papier. */
+[data-modus-fest="hell"]{
+  --surface-base: #E9F1F9;
+  --surface-raised: #F5FAFE;
+  --surface-overlay: #DEE8F0;
+  --border-subtle: #CFD9E2;
+  --border-strong: #7C8892;
+  --ink: #1C2832;
+  --ink-muted: #485765;
+  --ink-faint: #51616F;
+  --accent: #496076;
+  --accent-lift: #576E85;
+  --accent-soft: #D1DAE3;
+  --accent-soft-lift: #E0E7EE;
+  --accent-ink: #F7FBFE;
+  --accent-hover: #394F65;
+  --state-pass: #386A4B;
+  --state-fail: #984839;
+  --state-warn: #75571F;
+  --focus: #496076;
+  --ton-1: #556C82;
+  --ton-2: #656D50;
+  --ton-3: #786744;
+  --ton-4: #875D4F;
+  --ton-5: #766271;
+  --ton-6: #556E70;
+}
+[data-modus-fest="dunkel"]{
+  --surface-base: #19242E;
+  --surface-raised: #222D36;
+  --surface-overlay: #2A3540;
+  --border-subtle: #333C43;
+  --border-strong: #68737D;
+  --ink: #CDD5DD;
+  --ink-muted: #A8B2BC;
+  --ink-faint: #9CA6AF;
+  --accent: #9BADC0;
+  --accent-lift: #ABBDCE;
+  --accent-soft: #2C343C;
+  --accent-soft-lift: #363E46;
+  --accent-ink: #161B20;
+  --accent-hover: #B6C6D7;
+  --state-pass: #8EBF9E;
+  --state-fail: #DB9789;
+  --state-warn: #D2B27C;
+  --focus: #9BADC0;
+  --ton-1: #92A7BC;
+  --ton-2: #A1A98E;
+  --ton-3: #B2A384;
+  --ton-4: #C29A8D;
+  --ton-5: #B19EAC;
+  --ton-6: #93AAAB;
+}

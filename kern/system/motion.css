@@ -1,0 +1,239 @@
+/* ============================================================
+   BEWEGUNG
+
+   Grundsatz: Bewegung antwortet auf eine Handlung. Sie zeigt, was sich
+   verändert hat. Bewegung, die von selbst losläuft, gibt es nur an EINER
+   Stelle pro Seite — sonst wird sie zum Rauschen.
+
+   Darum stehen hier nur Hilfsklassen für Übergänge und ein einziger
+   Auftritts-Effekt. Wer mehr braucht, begründet es in docs/entscheidungen.md.
+   ============================================================ */
+
+/* Runde 8 (T3): --t-sofort (80ms) ist die Vorgabe für den reinen Farbwechsel
+   beim Überfahren, --t-fast (150ms) die Höchstdauer für Zustandswechsel an
+   Bedienelementen. Für Auftritte gilt diese Höchstdauer NICHT — .m-auftritt
+   und die Staffel sind keine Zustandswechsel, sondern erzählen einen Weg. */
+.m-sofort { transition-duration: var(--t-sofort); transition-timing-function: var(--ease); }
+.m-fast { transition-duration: var(--t-fast); transition-timing-function: var(--ease); }
+.m-base { transition-duration: var(--t-base); transition-timing-function: var(--ease); }
+.m-slow { transition-duration: var(--t-slow); transition-timing-function: var(--ease); }
+
+.m-colors    { transition-property: background-color, border-color, color, box-shadow; }
+.m-transform { transition-property: transform; }
+.m-all       { transition-property: background-color, border-color, color, box-shadow, transform, opacity; }
+
+/* Der eine orchestrierte Auftritt. Bewusst ohne Versatz pro Element:
+   gestaffelte Einblendungen auf jedem Abschnitt sind der generische
+   Vorgabe-Effekt und lesen sich als maschinell erzeugt. */
+@keyframes auftritt {
+  from { opacity: 0; transform: translateY(var(--space-sm)); }
+  to   { opacity: 1; transform: none; }
+}
+.m-auftritt {
+  animation: auftritt var(--t-slow) var(--ease) both;
+}
+
+/* Kann der Browser scrollgesteuerte Animationen, läuft der Auftritt nicht
+   beim Laden, sondern wenn das Element ins Bild kommt. Das ist der
+   Unterschied zwischen „unten auf der Seite ist schon alles abgespielt,
+   bevor es jemand sieht" und „es kommt herein, während man hinschaut".
+
+   Ohne Skript. Ein IntersectionObserver könnte dasselbe, liefe aber im
+   Hauptstrang und müsste jedes Element einzeln kennen.
+
+   Der Bereich endet bei 40 % des Eintritts: der Auftritt ist fertig, sobald
+   das Element gut im Bild steht, und nicht erst in der Mitte. */
+@supports (animation-timeline: view()) {
+  .m-auftritt {
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+}
+
+/* -------------------------------------------------- Die Staffel
+   Eine Reihe gleichartiger Dinge kommt nacheinander herein statt auf
+   einmal. Sie wird an den BEHÄLTER geschrieben, nicht an jedes Kind:
+
+     <ul class="m-staffel"> <li>…</li> <li>…</li> </ul>
+
+   WOFÜR SIE IST: eine Liste, die zusammen ankommt — Suchergebnisse, eine
+   Kartenreihe, gewählte Filter. Die Staffel sagt, dass diese Dinge eine
+   Gruppe sind und in welcher Reihenfolge sie zu lesen sind.
+
+   WOFÜR SIE NICHT IST: Abschnitte einer Seite. Genau das steht im Kapitel
+   „Kein Glühen, keine fremden Farben" auf der Verbotsliste, und es bleibt
+   dort. Ein Behälter je Seite, wie beim Auftritt.
+
+   OHNE SKRIPT UND OHNE nth-child. `sibling-index()` gibt jedem Kind seine
+   Nummer, ganz gleich wie viele es sind. Vorher hätte man je Kind eine
+   Regel gebraucht oder einen Inline-Stil pro Element.
+
+   Der Versatz hängt an einer Zeitachse, nicht an einer Verzögerung: die
+   Kinder laufen, während der Behälter ins Bild kommt. Eine Verzögerung
+   wäre beim Laden schon abgelaufen, bevor jemand hinsieht. */
+.m-staffel { --staffel-versatz: 6%; }
+
+@supports (animation-range: entry calc(0% + (sibling-index() - 1) * 6%)) {
+  .m-staffel { view-timeline-name: --m-staffel; }
+  .m-staffel > * {
+    animation: auftritt linear both;
+    animation-timeline: --m-staffel;
+    /* Jedes Kind beginnt ein Stück später und ist nach 45 % des Eintritts
+       fertig. Das letzte Kind bestimmt damit, wie lang die Staffel ist. */
+    animation-range:
+      entry calc((sibling-index() - 1) * var(--staffel-versatz))
+      entry calc(45% + (sibling-index() - 1) * var(--staffel-versatz));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keine Staffel, keine Reihenfolge, einfach alles da. Die Regel unten
+     drosselt nur Dauern, und eine scrollgesteuerte Animation hat keine —
+     sie muss hier ausdrücklich abgeschaltet werden. */
+  .m-staffel > * { animation: none; }
+}
+
+/* -------------------------------------------------- Bewegung im Werkzeug
+   Die Klassen, die system/bewegung.js setzt. Gewählt von Vasco am
+   2026-10-05 (Demoseite „Bewegung“); die Kürzel stehen im Leitfaden,
+   Kapitel 5.5. */
+
+/* A1: Staffel beim ersten Laden einer Liste. Nur Deckkraft, keine Lage:
+   mit dem Auftritt (12 px von unten) stieg beim Öffnen einer Seite jede Zeile
+   einzeln hoch, und kurze Tabellen wirkten, als federten sie zurück (Vasco,
+   2026-10-05 abends). Versatz ein Viertel --t-sofort (20 ms), nach 300 ms ist
+   alles da. */
+@keyframes bewegung-einblenden { from { opacity: 0; } }
+.bewegung-staffel {
+  animation: bewegung-einblenden var(--t-base) var(--ease) both;
+  animation-delay: calc(var(--bewegung-i, 0) * var(--t-sofort) / 4);
+}
+
+/* G3, N2: die Fläche leuchtet einmal in ihrem Zustand und klingt aus. Ein
+   Puls ist kein Glühen (5.3): keine Unschärfe, nichts nach aussen, nur die
+   Fläche selbst in der Zustandsfarbe, die verblasst. */
+@keyframes bewegung-puls {
+  from { background-color: color-mix(in oklab, var(--puls) 22%, transparent); }
+  to   { background-color: transparent; }
+}
+.bewegung-puls { --puls: var(--state-pass); animation: bewegung-puls var(--t-lang) var(--ease); border-radius: var(--r-xs); }
+.bewegung-puls[data-puls-zustand="fail"] { --puls: var(--state-fail); }
+
+/* K3: die Differenz steht kurz neben der Zahl und geht wieder. */
+@keyframes bewegung-differenz {
+  0%   { opacity: 0; transform: translateY(var(--space-2xs)); }
+  15%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+.bewegung-differenz {
+  display: inline-block;
+  margin-inline-start: var(--space-xs);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--state-pass);
+  animation: bewegung-differenz calc(var(--t-lang) * 2) var(--ease) forwards;
+}
+.bewegung-differenz[data-zustand="fail"] { color: var(--state-fail); }
+
+/* N1: ein ungültiges Feld schüttelt einmal seitlich. Nur Lage, nie Breite,
+   damit die Nachbarn stehen bleiben (3.5). */
+@keyframes bewegung-schuetteln {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(calc(var(--space-2xs) * -1.5)); }
+  40% { transform: translateX(var(--space-2xs)); }
+  60% { transform: translateX(calc(var(--space-2xs) * -.75)); }
+  80% { transform: translateX(calc(var(--space-2xs) * .5)); }
+}
+.bewegung-schuetteln { animation: bewegung-schuetteln var(--t-slow) var(--ease); }
+
+/* E5, J2: die Leinwand des Konfettis liegt im Top-Layer und fängt keinen Klick. */
+.bewegung-konfetti {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: transparent; pointer-events: none; overflow: visible;
+}
+
+/* M5: Kopiert. Das Zeichen tauscht gegen den Haken, der Text bleibt. */
+[data-kopieren] .kopiert-zeichen { display: none; }
+[data-kopieren][data-kopiert] .kopiert-zeichen { display: inline-block; animation: auftritt var(--t-fast) var(--ease); }
+[data-kopieren][data-kopiert] .kopieren-zeichen { display: none; }
+
+/* O2: das Seitenblatt fährt von rechts ein, der Schleier blendet mit. */
+:is(.seitenblatt, dialog.angedockt)[open] {
+  transition: transform var(--t-base) var(--ease), opacity var(--t-fast) var(--ease);
+  @starting-style { transform: translateX(var(--space-2xl)); opacity: 0; }
+}
+/* Im Kasten einer .splitansicht steht das Blatt im Fluss. Ein Versatz um --space-2xl schob dort den Rand des
+   Dokuments mit hinaus (gemessen am Postfach, 375 px: Seite 393 px bei clientWidth 375, solange die Blende läuft).
+   Darum blendet es dort nur ein; Vasco hatte O2 fürs Blatt am Rand gewählt, der Kasten gehört nicht dazu. */
+.splitansicht > :is(.seitenblatt, dialog.angedockt)[open] {
+  @starting-style { transform: none; }
+}
+/* O4 und Fenster: wachsen von 98 % in --t-fast. */
+:is(.fenster, .rueckfrage, .suchfenster)[open] {
+  transition: transform var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
+  @starting-style { transform: scale(.98); opacity: 0; }
+}
+:is(.fenster, .rueckfrage, .seitenblatt, .suchfenster)[open]::backdrop {
+  transition: opacity var(--t-fast) var(--ease);
+  @starting-style { opacity: 0; }
+}
+/* O3: ein Menü wächst aus der Ecke, an der sein Knopf sitzt. Die meisten
+   Menüs hängen unter dem Knopf, links ausgerichtet. */
+:is(.tabmenue, .aufsatz):popover-open {
+  transform-origin: top left;
+  transition: transform var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
+  @starting-style { transform: scale(.96); opacity: 0; }
+}
+/* N4: ein Zuruf kommt von unten, darüber stapeln sich die nächsten. */
+.zuruf:popover-open {
+  transition: transform var(--t-base) var(--ease), opacity var(--t-fast) var(--ease);
+  @starting-style { transform: translateY(var(--space-sm)); opacity: 0; }
+}
+
+/* M6: besetzt aus bewegung.js. Die Beschriftung bleibt im Fluss und hält die
+   Breite, sichtbar ist nur der Kreisel in der Mitte. */
+.btn[data-besetzt] { position: relative; -webkit-text-fill-color: transparent; }
+.btn[data-besetzt] > :not(.btn__ring) { visibility: hidden; }
+.btn[data-besetzt] > .btn__ring { position: absolute; inset: 0; margin: auto; }
+
+/* D3, M4: wer an seinem Platz ankommt, schwingt kaum merklich nach
+   (--ease-ankunft, höchstens 3 %). Nur auf transform, siehe Prüfregel 6e. */
+.bewegung-ankunft { animation: bewegung-ankunft var(--t-base) var(--ease-ankunft); }
+@keyframes bewegung-ankunft { from { transform: scale(.86); } to { transform: none; } }
+
+/* -------------------------------------------------- Rücksicht ist Pflicht */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* V1: Landung markieren (Bewegung.markiere). Ein Rahmen in der Akzentfarbe, der nach gut 1.6 s
+   ausblendet. In Tabellen trägt ihn jede Zelle als Linie oben und unten (wie die Ziehlinie),
+   denn einen Umriss an einer Tabellenzeile zeichnet Safari nicht. */
+@keyframes bewegung-gelandet { 0%, 70% { outline-color: var(--accent); } 100% { outline-color: transparent; } }
+@keyframes bewegung-gelandet-zelle { 0%, 70% { box-shadow: inset 0 var(--border-w-stark) 0 var(--accent), inset 0 calc(-1 * var(--border-w-stark)) 0 var(--accent); } 100% { box-shadow: none; } }
+[data-gelandet]:not(tr) { outline: var(--border-w-stark) solid var(--accent); outline-offset: calc(-1 * var(--border-w-stark)); border-radius: var(--r-sm);
+  animation: bewegung-gelandet calc(var(--t-lang) + var(--t-slow)) var(--ease) forwards; }
+.karte[data-gelandet] { outline: 0; animation: none; }
+.karte[data-gelandet] > .karte__innen { outline: var(--border-w-stark) solid var(--accent); outline-offset: calc(-1 * var(--border-w-stark)); animation: bewegung-gelandet calc(var(--t-lang) + var(--t-slow)) var(--ease) forwards; }
+tr[data-gelandet] > td { animation: bewegung-gelandet-zelle calc(var(--t-lang) + var(--t-slow)) var(--ease) forwards; }
+@media (prefers-reduced-motion: reduce) { [data-gelandet], [data-gelandet] > * { animation-duration: 1ms; } }
+
+/* W5: klebende Köpfe ohne Rollzuhörer (datenblatt.js, messeKoepfe). Der Behälter (.klebe-zeit)
+   ist die Zeitleiste; ein Kopf läuft mit, sobald der Behälter um --kopf-von über die Oberkante
+   gerollt ist, und höchstens --kopf-weg weit. translate statt transform, damit Ziehen und Gleiten
+   (transform) daneben weiterlaufen. */
+@supports (animation-timeline: view()) {
+  .klebe-zeit { view-timeline: --klebe block; }
+  .klebt-zeit {
+    animation: bewegung-klebt linear both;
+    animation-timeline: --klebe;
+    animation-range: cover calc(var(--sicht-h, 100vh) - var(--klebe-oben, 0px) + var(--kopf-von, 0px)) cover calc(var(--sicht-h, 100vh) - var(--klebe-oben, 0px) + var(--kopf-von, 0px) + var(--kopf-weg, 0px));
+  }
+}
+@keyframes bewegung-klebt { from { translate: 0 0; } to { translate: 0 var(--kopf-weg, 0px); } }
