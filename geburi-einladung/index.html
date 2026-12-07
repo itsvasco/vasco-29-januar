@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="gsw-CH" data-mode="light" data-seite="app">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-t="titel">De Vasco wird 35</title>
+<meta name="description" content="Ich fiire am 29. Januar 2027 min 35. Geburtstag. Chumm doch verbi.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vasco-oliveira.ch/geburi-einladung/">
+<meta property="og:title" content="De Vasco wird 35">
+<meta property="og:description" content="Ich fiire am 29. Januar 2027 min 35. Geburtstag. Chumm doch verbi.">
+<meta property="og:image" content="https://vasco-oliveira.ch/geburi-einladung/fotos/vorschau.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vasco lacht in d'Kamera, mit Sunnebrille und emene bunte Fächer i de Hand.">
+<meta property="og:locale" content="de_CH">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<link rel="preload" href="schrift/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="fotos/vasco-1080.webp" imagesrcset="fotos/vasco-640.webp 640w, fotos/vasco-1080.webp 1080w, fotos/vasco-1600.webp 1600w" imagesizes="(min-width: 44rem) 19rem, 76vw" fetchpriority="high">
+<meta name="modus" content="nur hell">
+<script>/* Desktop (breit, Maus): die Seite im Handyformat neben dem QR-Code. Eine Palette: c1 «Petrol» (Runde 3).
+   Live (2026-12-02): Titel in Archivo; der Test-Schalter ?schrift=b des Entwurfs ist entfernt. */(function(){var d=document.documentElement;if(matchMedia("(min-width: 44rem) and (hover: hover) and (pointer: fine)").matches)d.classList.add("desktop");})();</script>
+<!-- Variante K12 «Plakatserie», Runde 3 (A-291.16, Vasco 2026-12-01). Frei vom Brand System; kern/ liefert nur noch die Mechanik der Bausteine. Jede Ansicht ist ein Plakat in eigener Farbe (plakat.css), eine Palette: c1 «Petrol».
+     Reihenfolge: Start (S1 «Hinter mir»), Käsekick, De Abig, Bisch debi, Teilnahme, Spiel, Rangliste, Schluss. Daten: lokal (daten.js); die Zusage wird auf der Teilnahme gespeichert, vor dem Spiel. -->
+<link rel="stylesheet" href="kern/tokens/core.css">
+<link rel="stylesheet" href="kern/tokens/themes/vasco.css">
+<link rel="stylesheet" href="kern/system/base.css">
+<link rel="stylesheet" href="kern/system/motion.css">
+<link rel="stylesheet" href="kern/system/bausteine.css">
+<link rel="stylesheet" href="struktur.css">
+<link rel="stylesheet" href="plakat.css">
+<!-- Die ersten drei Fotos der Bahn laden früh: sie stehen da, sobald jemand zu Käsekick blättert (Runde 3). -->
+<link rel="preload" as="image" href="fotos/bahn-08.webp">
+<link rel="preload" as="image" href="fotos/bahn-02.webp?v=2">
+<link rel="preload" as="image" href="fotos/bahn-03.webp?v=2">
+<script src="vendor/qrcode-generator-1.4.4.js"></script>
+<script defer src="kern/system/feld-leeren.js"></script>
+<script defer src="kern/system/bilderfolge.js"></script>
+<script defer src="kern/system/umschaltknopf.js"></script>
+<script defer src="kern/system/genau-eine-wahl.js"></script>
+<script defer src="kern/system/fenster-lichtkasten.js"></script>
+<script>window.KK_SPRACHE = 'kk12.sprache';</script>
+<script src="texte.js"></script>
+<script src="daten.js"></script>
+<script defer src="spiel.js"></script>
+<script defer src="plakat.js"></script>
+</head>
+<body>
+<div class="buehne">
+<div class="rahmen">
+<div class="rahmen__bildschirm">
+<div class="story" id="story">
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol>
+<symbol id="i-cake" viewBox="0 0 24 24"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></symbol>
+<symbol id="i-party" viewBox="0 0 24 24"><path d="M5.8 11.3 2 22l10.7-3.79"/><path d="M4 3h.01"/><path d="M22 8h.01"/><path d="M15 2h.01"/><path d="M22 20h.01"/><path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/><path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17"/><path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7"/><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"/></symbol>
+<symbol id="i-ballon" viewBox="0 0 24 24"><path d="M12 2.5c3.6 0 6.2 2.8 6.2 6.3 0 3.7-2.7 6.4-6.2 8.2-3.5-1.8-6.2-4.5-6.2-8.2 0-3.5 2.6-6.3 6.2-6.3Z"/><path d="m10.8 17.4-1 1.6h4.4l-1-1.6"/><path d="M12 19c-1.6 1.4 1.6 2.4 0 4"/></symbol>
+<symbol id="i-stern" viewBox="0 0 24 24"><path d="M11.5 2.3a.5.5 0 0 1 1 0l2.2 5.5 5.9.5a.5.5 0 0 1 .3.9l-4.5 3.9 1.4 5.8a.5.5 0 0 1-.8.5L12 15.3l-5 3.1a.5.5 0 0 1-.8-.5l1.4-5.8-4.5-3.9a.5.5 0 0 1 .3-.9l5.9-.5Z"/></symbol>
+</defs></svg>
+
+  <div class="ballone ballone--hinten" id="ballone-hinten" aria-hidden="true" hidden></div>
+  <header class="story__kopf">
+    <div class="story__leiste">
+      <p class="story__stand" id="kopf-datum" data-t="kopf.datum">29. Januar</p>
+      <div class="umschaltgruppe sprachwahl" id="sprachwahl" data-eine-wahl="aria-pressed" role="group" aria-label="Sprach" data-ta-aria-label="sprache.legende">
+        <button class="btn btn--zwei umschaltknopf" type="button" lang="gsw" data-sprache="gsw" aria-pressed="true" aria-label="Schwiizerdütsch" title="Schwiizerdütsch"><span class="kuerzel" aria-hidden="true">DE</span></button>
+        <button class="btn btn--zwei umschaltknopf" type="button" lang="en" data-sprache="en" aria-pressed="false" aria-label="English" title="English"><span class="kuerzel" aria-hidden="true">EN</span></button>
+        <button class="btn btn--zwei umschaltknopf" type="button" lang="pt-PT" data-sprache="pt" aria-pressed="false" aria-label="Português" title="Português"><span class="kuerzel" aria-hidden="true">PT</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="story__bahn" id="bahn">
+    <!-- 1 Start: S1 «Hinter mir» (Vasco 2026-11-30). Vasco steht vor der 3 und hinter der 5: zwei Ebenen derselben Ziffer, je eine Zahl sichtbar. Die 35 ist nur hier ein Motiv. -->
+    <section class="bild plakat plakat--start" id="s1" data-teil="auftakt" aria-labelledby="t1">
+      <h1 id="t1" class="titel titel--start" data-stern="signal" data-t="start.l1"><span class="signal">Vasco</span> wird <span class="signal">35</span>.</h1>
+      <!-- Ein Motiv: Zahl und Foto hängen im selben Kasten mit festem Seitenverhältnis (.start__motiv). Die Zahl füllt seine Breite, das Foto ist in Prozent davon gesetzt
+           (Masse der abgenommenen S1 bei 390 x 844: Foto 76 % der Zahlbreite, 132.3 % der Zahlhöhe, Kopf auf 38.3 % der Zahlhöhe). So bleibt Vasco zur 35 in jeder Grösse gleich. -->
+      <div class="start__buehne">
+        <div class="start__motiv">
+          <svg class="riesig riesig--hinten" viewBox="1.8 -71 83.7 72.4" aria-hidden="true" focusable="false"><text x="0" y="0"><tspan>3</tspan><tspan fill="none">5</tspan></text></svg>
+          <img class="start__foto" data-gesicht=".27 0 .49 .235" fetchpriority="high" decoding="sync"
+            src="fotos/vasco-1080.webp" srcset="fotos/vasco-640.webp 640w, fotos/vasco-1080.webp 1080w, fotos/vasco-1600.webp 1600w"
+            sizes="(min-width: 44rem) 19rem, 76vw" width="1080" height="1627"
+            alt="Vasco lacht in d'Kamera, mit Sunnebrille und emene bunte Fächer i de Hand." data-ta-alt="start.foto@alt">
+          <svg class="riesig riesig--vorn" viewBox="1.8 -71 83.7 72.4" aria-hidden="true" focusable="false"><text x="0" y="0"><tspan fill="none">3</tspan><tspan>5</tspan></text></svg>
+        </div>
+      </div>
+      <div class="start__unten">
+        <p class="plakat__unter" data-stern="signal" data-t="start.l2"><span class="signal">Iiladig</span> zur Geburtstagsfiir
+am 29. Januar in Züri</p>
+        <p class="weiterleitung" id="von" hidden></p>
+      </div>
+    </section>
+
+    <!-- 2 Käsekick: Titel in zwei Zeilen, jede über die volle Breite (.fit, spiel.js passt die Schriftgrösse an). Fotos im gleichen Hochformat, ohne Pfeile, Wischen bleibt. Runde 3: kein Satz zum Geld, kein Wort zum Minispiel. -->
+    <section class="bild bild--text bild--lang plakat plakat--kaese" id="s2" data-teil="erklaerung" aria-labelledby="t2" hidden>
+      <div class="bild__text">
+        <h2 id="t2" class="titel fit" tabindex="-1"><span class="fit__zeile" data-t="kaese.t1">Ich fiire min Geburtstag</span> <span class="fit__zeile" data-stern="leuchtet" data-t="kaese.t2">am <span class="leuchtet">Käsekick</span>.</span></h2>
+        <div class="bilderfolge" id="folge" data-lichtkasten="folge-kasten">
+          <div class="bilderfolge__bahn" id="folge-bahn" tabindex="0" role="group" aria-label="Bildstrecke, 10 Bilder vom Käsekick, vom Clublokal und vom Vasco, läuft vo elei witer" data-ta-aria-label="kaese.bahn@aria-label">
+            <!-- Runde 3: die Bilder stehen in einem Zug, den die Laufschrift als Ganzes schiebt (transform, spiel.js). Dateien bahn-NN.webp: 480 x 640, je höchstens 40 KB.
+                 Die ersten fünf laden mit der Seite, die übrigen holt spiel.js, immer die sichtbaren und die nächsten zwei. Der Lichtkasten lädt die grosse Datei erst beim Antippen. -->
+            <div class="bilderfolge__zug" id="folge-zug">
+              <figure class="bilderfolge__bild" data-aktiv>
+                <button class="folge-knopf" type="button" data-bild data-quelle="fotos/karussell-08.webp" data-titel="" data-ta-data-titel="kaese.b9@alt"><span class="verhaeltnis"><img src="fotos/bahn-08.webp" alt="" data-ta-alt="kaese.b9@alt" width="480" height="640"></span></button>
+              </figure>
+              <figure class="bilderfolge__bild">
+                <button class="folge-knopf" type="button" data-bild data-quelle="fotos/karussell-02.webp" data-titel="" data-ta-data-titel="kaese.b2@alt"><span class="verhaeltnis"><img src="fotos/bahn-02.webp?v=2" alt="" data-ta-alt="kaese.b2@alt" width="480" height="640"></span></button>
+              </figure>
+              <figure class="bilderfolge__bild">
+                <button class="folge-knopf" type="button" data-bild data-quelle="fotos/karussell-03.webp" data-titel="" data-ta-data-titel="kaese.b3@alt"><span class="verhaeltnis"><img src="fotos/bahn-03.webp?v=2" alt="" data-ta-alt="kaese.b3@alt" width="480" height="640"></span></button>
+              </figure>
+              <figure class="bilderfolge__bild">
+                <button class="folge-knopf" type="button" data-bild data-quelle="fotos/karussell-11.webp" data-titel="" data-ta-data-titel="kaese.b11@alt"><span class="verhaeltnis"><img src="fotos/bahn-11.webp" alt="" data-ta-alt="kaese.b11@alt" width="480" height="640"></span></button>
+              </figure>
+              <figure class="bilderfolge__bild">
+                <button class="folge-knopf" type="button" data-bild data-quelle="fotos/karussell-04.webp" data-titel="" data-ta-data-titel="kaese.b4@alt"><span class="verhaeltnis"><img src="fotos/bahn-04.webp" alt="" data-ta-alt="kaese.b4@alt" width="480" height="640"></span></button>
+              </figure>
+              <figure class="bilderfolge__bild">
+                <button class="folge-knopf" type="button" data-bild data-quelle="fotos/karussell-05.webp" data-titel="" data-ta-data-titel="kaese.b5@alt"><span class="verhaeltnis"><img src="fotos/bahn-05.webp" alt="" data-ta-alt="kaese.b5@alt" width="480" height="640"></span></button>
+              </figure>
+              <figure class="bilderfolge__bild">
+                <button class="folge-knopf" type="button" data-bild data-quelle="fotos/karussell-09.webp" data-titel="" data-ta-data-titel="kaese.b6@alt"><span class="verhaeltnis"><img src="fotos/bahn-09.webp" alt="" data-ta-alt="kaese.b6@alt" width="480" height="640"></span></button>
+              </figure>
+              <figure class="bilderfolge__bild">
+                <button class="folge-knopf" type="button" data-bild data-quelle="fotos/karussell-06.webp" data-titel="" data-ta-data-titel="kaese.b7@alt"><span class="verhaeltnis"><img src="fotos/bahn-06.webp" alt="" data-ta-alt="kaese.b7@alt" width="480" height="640"></span></button>
+              </figure>
+              <figure class="bilderfolge__bild">
+                <button class="folge-knopf" type="button" data-bild data-quelle="fotos/karussell-10.webp" data-titel="" data-ta-data-titel="kaese.b8@alt"><span class="verhaeltnis"><img src="fotos/bahn-10.webp" alt="" data-ta-alt="kaese.b8@alt" width="480" height="640"></span></button>
+              </figure>
+              <figure class="bilderfolge__bild">
+                <button class="folge-knopf" type="button" data-bild data-quelle="fotos/karussell-07.webp" data-titel="" data-ta-data-titel="kaese.b10@alt"><span class="verhaeltnis"><img src="fotos/bahn-07.webp" alt="" data-ta-alt="kaese.b10@alt" width="480" height="640"></span></button>
+              </figure>
+            </div>
+          </div>
+        </div>
+        <h3 class="titel titel--zwei fit fit--unter"><span class="fit__zeile" data-t="kaese.h1">Das isch es öffentlichs</span> <span class="fit__zeile" data-t="kaese.h2">Plauschturnier im</span> <a class="tfcz-link" href="https://tfcz.ch" target="_blank" rel="noopener" aria-label="TFCZ, Website öffnet in neuem Tab" data-ta-aria-label="kaese.tfcz@aria-label"><span data-t="kaese.tfcz">TFCZ</span><!-- Symbol arrow-up-right, Lucide (ISC-Lizenz) --><svg class="tfcz-link__pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>.</h3>
+        <div class="aufklapp-gruppe">
+          <details class="aufklapp" name="meh" id="meh">
+            <summary><span data-t="kaese.summary">Meh Infos</span> <svg class="symbol symbol--klein symbol--pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <ul class="punkte">
+              <li data-stern="stark" data-t="kaese.l1">Es git <span class="stark">Raclette</span> und <span class="stark">Glüehwii</span>.</li>
+              <li data-t="kaese.l2">Es Plausch-Töggeliturnier, würkli für de Spass. Profis sind nöd erwünscht.</li>
+              <li data-t="kaese.l3">Mir erwarted 50 bis 60 Lüüt insgesamt.</li>
+              <li data-t="kaese.l4">Es isch en öffentliche Alass. Es chömed au Lüüt, wo nöd im Club sind.</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 De Abig: der Ablauf in drei Schritten (Runde 3: Ankommen, Käsekick-Turnier, Kommen und Gehen); die Adresse steht hier, mit Knopf zu Google Maps («Wo und wann» entfällt). -->
+    <section class="bild bild--text bild--lang plakat plakat--abend" id="sabend" data-teil="abend" aria-labelledby="tabend" hidden>
+      <div class="bild__text">
+        <h2 id="tabend" class="titel fit" tabindex="-1"><span class="fit__zeile" data-t="abend.titel">De Abig</span></h2>
+        <ol class="plan">
+          <li class="plan__schritt"><span class="plan__nr" aria-hidden="true">1</span><div class="plan__text"><p class="plan__kopf" data-stern="signal" data-t="abend.k1">Ab <span class="signal">19:30</span> iitreffe</p><div class="plan__adresse"><p data-t="abend.t1">Landenbergstrasse 10, 8037 Zürich</p><a class="plan__karte" id="maps" href="https://www.google.com/maps/search/?api=1&amp;query=Landenbergstrasse+10,+8037+Z%C3%BCrich" target="_blank" rel="noopener" aria-label="Adresse uf Google Maps aaluege, gaht i neuem Fänschter uf" data-ta-aria-label="abend.maps@aria-label"><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><!-- Lucide «map-pin», ISC-Lizenz --><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></a></div></div></li>
+          <li class="plan__schritt"><span class="plan__nr" aria-hidden="true">2</span><div class="plan__text"><p class="plan__kopf" data-t="abend.k2">Käsekick-Turnier</p><p data-stern="signal" data-t="abend.t2">Plauschturnier bis ca. <span class="signal">23:30</span>. Kei Partner nötig, er wird <span class="signal">zueglost</span>.</p></div></li>
+          <li class="plan__schritt"><span class="plan__nr" aria-hidden="true">3</span><div class="plan__text"><p class="plan__kopf" data-t="abend.k3">Chumm und gang, wie's dir passt.</p><p data-t="abend.t3">Bus und Zug fahred au spat no.</p></div></li>
+          <li class="plan__schritt"><span class="plan__nr" aria-hidden="true">4</span><div class="plan__text"><p class="plan__kopf" data-t="abend.k4">Ässe und Trinke</p><p data-stern="signal" data-t="abend.t4">De ganz Abig git's <span class="signal">Walliser Raclette</span>, <span class="signal">Glüehwii</span> und anderi Getränk a de Clubbar.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4 Bisch debi? (Kicker). «Witer» fehlt hier ganz, bis das Ja gefallen ist (Runde 3, Punkt 16). Titel auf einer Zeile. Die Füsse des Torwarts im Ja-Tor (unten) zeigen zum Spielfeld, also nach oben. -->
+    <section class="bild bild--spiel plakat plakat--zusage" id="s4" data-teil="zusage" aria-labelledby="t4" hidden>
+      <div class="kopfgruppe spiel__kopf">
+        <h2 id="t4" class="titel fit" tabindex="-1"><span class="fit__zeile" data-t="zusage.titel">Bisch debi?</span></h2>
+      </div>
+      <div class="spiel__feld">
+        <button class="tipp tipp--nein btn btn--zwei nein" type="button" id="nein"><span id="nein-text">Nei, ich cha nöd</span></button>
+      <div class="tisch" id="tisch">
+          <div class="tisch__feld">
+            <svg class="tisch__bild" id="tisch-svg" viewBox="0 0 300 360" role="img" aria-label="Kickertisch vo obe, en Torwart gäge en Torwart. Obe s'Nei-Tor, une s'Ja-Tor, i jedem staht de Vasco als Torwart. I de Mitti liit de Ball." data-ta-aria-label="zusage.tisch@aria-label">
+                            <rect class="t-rahmen" x="4" y="4" width="292" height="352" />
+              <line class="t-linie" x1="4" y1="180" x2="296" y2="180" />
+              <g id="tor-nein" aria-hidden="true"><rect class="t-tor t-tor--nein" x="100" y="0" width="100" height="18" /></g>
+              <g id="tor-ja" aria-hidden="true"><rect class="t-tor t-tor--ja" x="100" y="342" width="100" height="18" /></g>
+              <g class="t-stange" aria-hidden="true">
+                <rect class="t-stab" x="4" y="40" width="292" height="4"/><rect class="t-stab" x="4" y="316" width="292" height="4"/>
+              </g>
+              <g id="wart-ja" class="wart wart--ja" transform="translate(150 318)" aria-hidden="true"><g class="wart__k"><ellipse class="t-fuss" cx="-10" cy="-24" rx="6" ry="8"/><ellipse class="t-fuss" cx="10" cy="-24" rx="6" ry="8"/><image class="w-kopf" href="fotos/wart-ja.webp" x="-18" y="-24" width="36" height="48"/></g></g>
+              <!-- Runde 3, Punkt 16 (Vasco 2026-12-01): der Torwart im Nein-Tor trägt das traurige Gesicht der Absage-Seite (fotos/wart-nein.webp, freigestellter Kopf, kein Rahmen; Runde 12) -->
+              <g id="wart" class="wart wart--nein" transform="translate(150 44)" aria-hidden="true"><g class="wart__k"><ellipse class="t-fuss" cx="-10" cy="24" rx="6" ry="8"/><ellipse class="t-fuss" cx="10" cy="24" rx="6" ry="8"/><image class="w-kopf" href="fotos/wart-nein.webp" x="-17" y="-24" width="34" height="48"/></g></g>
+              <g id="ball" transform="translate(150 180)" aria-hidden="true">
+                <g transform="scale(1.25)">
+                <g id="ball-dreh"><circle class="b-ball" r="10" /><path class="b-fleck" d="M0 -4.6 4.4 -1.4 2.7 3.7H-2.7L-4.4 -1.4Z" /><path class="b-naht" d="M0 -4.6V-10M4.4 -1.4 9.5-3.1M2.7 3.7 5.9 8.1M-2.7 3.7-5.9 8.1M-4.4 -1.4-9.5-3.1" /></g>
+                </g>
+              </g>
+            </svg>
+            <p class="spruch" id="spruch" aria-live="polite"></p>
+          </div>
+        </div>
+        <button class="tipp tipp--ja btn" type="button" id="ja"><span data-t="zusage.ja">Ja, ich bi debi</span></button>
+      </div>
+    </section>
+
+    <section class="bild bild--text plakat plakat--absage" id="absage" data-teil="absage" aria-labelledby="ta" hidden>
+      <div class="bild__text">
+        <div class="kopfgruppe">
+          <p class="ueberzeile" data-t="absage.ueber">Abpfiff</p>
+          <h2 id="ta" class="titel" data-t="absage.titel">Schad. Ich bi am Bode.</h2>
+        </div>
+        <div class="foto-frei"><img class="foto foto--absage" loading="lazy" decoding="sync" src="fotos/absage-traurig.webp" width="560" height="995" alt="Vasco neigt de Chopf und luegt truurig, mit emene schwarze Plüschvogel um de Hals." data-ta-alt="absage.foto@alt"></div>
+        <div class="gruppe">
+          <p class="t-lead" data-t="absage.lead">Ich hät dich so gern debi gha. Schriib din Name ane, dänn weiss ich, wer mich im Stich laht.</p>
+          <p class="hinweis" id="absage-fehler" role="status" hidden></p>
+        </div>
+        <!-- Runde 3 (Vasco 2026-12-01): eine Absage ohne vorherige Zusage lässt sich mit dem Vornamen abschicken. Freiwillig, ohne E-Mail, nur lokal (daten.js). Die Hauptaktion der Seite bleibt «Ich han mer's anders überleit» im Fuss. -->
+        <form class="felder absage__form" id="absageform" novalidate hidden>
+          <div class="feld feld--breit">
+            <span class="feld__eingabe"><input id="absage-name" name="vorname" type="text" required autocomplete="given-name" maxlength="40" aria-describedby="absage-name-fehler"><label for="absage-name"><span data-t="name.vorname">Din Vorname</span></label></span>
+            <p class="feld__fehler" id="absage-name-fehler" aria-live="polite"></p>
+          </div>
+          <p class="mehr-zeile"><button class="btn btn--zwei" type="submit" id="absage-senden" data-t="absage.senden">Absag abschicke</button></p>
+        </form>
+        <p class="t-lead" id="absage-danke" role="status" hidden></p>
+      </div>
+    </section>
+
+    <!-- 5 Teilnahme: Vorname und E-Mail der ersten Person sind Pflicht, weitere Personen freiwillig und nur mit Vorname. Hier wird die Zusage gespeichert, bevor das Spiel beginnt.
+         Die E-Mail steht nie in der Adresse, nie in der Konsole und nie in merkName oder zugesagt (daten.js). -->
+    <section class="bild bild--text bild--lang plakat plakat--teil" id="s5" data-teil="teilnahme" aria-labelledby="t5" hidden>
+      <div class="bild__text">
+        <div class="kopfgruppe">
+          <h2 id="t5" class="titel" tabindex="-1" data-stern="signal" data-t="teil.titel">Chunnsch allei oder <span class="signal">bringsch</span> no <span class="signal">10 Lüüt</span> mit?</h2>
+        </div>
+        <form class="felder" id="nameform" novalidate>
+          <div class="feld feld--breit">
+            <span class="feld__eingabe"><input id="vorname" name="vorname" type="text" required autocomplete="given-name" maxlength="40" aria-describedby="name-fehler"><label for="vorname"><span data-t="name.vorname">Din Vorname</span></label></span>
+            <p class="feld__fehler" id="name-fehler" aria-live="polite"></p>
+          </div>
+          <div class="feld feld--breit">
+            <span class="feld__eingabe"><input id="email" name="email" type="email" inputmode="email" required autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" aria-describedby="email-hinweis email-fehler"><label for="email"><span data-t="email.label">Dini E-Mail</span> <span class="feld__frei" id="email-frei" data-t="feld.freiwillig" hidden>freiwillig</span></label></span>
+            <p class="feld__hinweis" id="email-hinweis" hidden></p>
+            <p class="feld__fehler" id="email-fehler" aria-live="polite"></p>
+          </div>
+          <!-- Mitglied TFCZ (Vasco 2026-12-02): einmal je Zusage, nur die Frage ohne Begründung. Angekreuzt gibt es keinen Gutschein, auch nicht für die Begleitung; das Gwünnspiel gilt trotzdem. -->
+          <label class="mitglied-haken" for="mitglied"><input id="mitglied" name="mitglied" type="checkbox"><span data-t="mitglied.label">Ich bi Mitglied im TFCZ</span></label>
+        </form>
+        <form class="felder" id="begleitform" novalidate>
+          <div class="begleiter" id="begleiter"></div>
+          <p class="mehr-zeile"><button class="btn btn--zwei" type="button" id="mehr" data-t="beg.mehr">+ no öpper</button></p>
+          <p class="feld__fehler" id="begleiter-fehler" aria-live="polite"></p>
+        </form>
+        <!-- Das Billett füllt sich beim Tippen: Name, Datum, Anzahl Personen. Der Abriss rechts trägt die Zahl. -->
+        <div class="ticket" id="billett-live" aria-hidden="true" hidden>
+          <div class="ticket__haupt">
+            <p class="ticket__zeile"><span data-t="ticket.datum">29. Januar 2027</span> <span data-t="wo.uhr1">Ab 19:30</span></p>
+            <p class="ticket__name" id="live-name"></p>
+            <p class="ticket__ort" data-t="ticket.ort">Käsekick, Landenbergstrasse 10</p>
+          </div>
+          <div class="ticket__abriss"><p class="ticket__zahl" id="live-zahl">1</p><p class="ticket__einheit" id="live-einheit">Person</p></div>
+        </div>
+        <p class="hinweis" id="teil-gesendet" role="status" data-t="teil.gesendet" hidden>Dini Zuesag isch gschickt. Name und Lüüt chasch no ändere.</p>
+        <p class="feld__fehler" id="senden-fehler" role="alert"></p>
+      </div>
+    </section>
+
+    <!-- 6 Minispiel (Runde 3): oben klein «Minispiel», dann die Aufgabe als Titel, das Versprechen als Text und «Abgmacht» in der Mitte. Auf der Einleitung gibt es weder «Zrugg» noch «Überspringe»;
+         «Überspringe» steht erst während der laufenden Runde unten rechts. Nach der Runde geht es zur Rangliste. -->
+    <section class="bild bild--spiel2 plakat plakat--spiel" id="s6" data-teil="spiel" aria-labelledby="t6" hidden>
+      <div class="kopfgruppe spiel2__kopf">
+        <h2 id="t6" class="spiel__marke" tabindex="-1" data-t="spiel.titel">Gwünnspiel</h2>
+      </div>
+      <div class="intro" id="spiel-intro" hidden>
+        <div class="intro__text">
+          <p class="hervor" data-t="spiel.intro1">Platz so vill Ballön wie d'chasch.</p>
+          <p class="intro__preis" data-stern="signal" data-t="spiel.intro2">Wer <span class="signal">Erschte</span> wird, dem zahl ich de <span class="signal">ganz Abig</span>.</p>
+        </div>
+        <div class="intro__tat">
+          <button class="btn btn--mitte" type="button" id="abgmacht" data-t="spiel.abgmacht">Abgmacht</button>
+          <p class="frist" id="intro-frist"></p>
+        </div>
+      </div>
+      <div class="hud" id="hud" hidden>
+        <p class="hud__zeit"><span class="hinweis" data-t="hud.zeit">Zit</span><b id="hud-zeit">20</b></p>
+        <p class="hud__tempo"><span class="hinweis" data-t="hud.tempo">Tempo</span><b id="hud-tempo">1</b></p>
+        <p class="hud__punkte"><span class="hinweis" data-t="hud.punkte">Punkt</span><b id="hud-punkte">0</b></p>
+        <div class="fortschritt hud__balken" aria-hidden="true"><progress id="hud-balken" max="20" value="20" tabindex="-1"></progress></div>
+      </div>
+      <div class="spielfeld" id="spielfeld" tabindex="0" role="group" aria-label="Spielfeld. Mit Enter oder Leertaste platzt de nöchscht Ballon." data-ta-aria-label="spiel.feld@aria-label" hidden></div>
+    </section>
+
+    <!-- 7 Rangliste (Runde 3): ruhiger Kopf mit zwei Schriftgrössen (Überschrift, Punktzahl) an einer linken Kante. «Nomal spiele» klebt unten rechts, direkt über «Witer» (.rang__fuss). -->
+    <section class="bild bild--text bild--lang plakat plakat--rang" id="s7" data-teil="rangliste" aria-labelledby="t7" hidden>
+      <div class="bild__text">
+        <div class="kopfgruppe">
+          <h2 id="t7" class="titel" tabindex="-1" data-t="rang.titel">Rangliste</h2>
+          <p class="ergebnis" id="ergebnis" hidden><span id="erg-vor"></span><b id="erg-zahl">0</b><span id="erg-nach"></span></p>
+          <p class="feld__fehler" id="erg-fehler" role="alert"></p>
+          <p class="erster" id="erg-erster" role="status" data-stern="signal" data-t="rang.erster" hidden></p>
+        </div>
+        <div class="gruppe rang" id="rang" hidden>
+          <ol class="rangliste" id="rangliste" tabindex="0" aria-label="Rangliste" data-ta-aria-label="rang.liste@aria-label"></ol>
+          <p class="hinweis t-muted" id="rang-hinweis"></p>
+          <p class="frist" id="rang-frist"></p>
+        </div>
+        <div class="spiel__lead" id="spiel-lead">
+          <details class="aufklapp" name="regeln" id="regeln">
+            <summary><span data-t="regeln.summary">So gaht's und was dä Priis isch</span> <svg class="symbol symbol--klein symbol--pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="gruppe">
+              <p data-t="regeln.text" data-sek="20" data-stufe="4">20 Sekunde Ballön platze, alli 4 Sekunde schnäller. Jedi Farb git anderi Punkt, mi Chopf en Bonus. De Töggeliball (−5) sprengt d'Ballön i sinere Nöchi, de chli Ball (−1) ziet en Punkt ab.</p>
+              <ul class="legende" id="legende" aria-label="Punkt je Farb" data-ta-aria-label="regeln.legende@aria-label"></ul>
+              <p class="preis" data-t="regeln.preis">Wer am Abig Erschte uf de Rangliste isch, dem zahl ich de ganz Abig. Alli, wo zuesäged, händ samt Begleiter de Iitritt mit Raclette und es Getränk vo mir. Vorname und Punkt sind öffentlich.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div class="rang__fuss">
+        <button class="btn btn--zwei btn--mit-symbol" type="button" id="nochmal"><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg><span data-t="erg.nochmal">Nomal spiele</span></button>
+      </div>
+    </section>
+
+    <!-- 8 Schluss (Runde 3): Lesereihenfolge «Danke, Name, für dini Aamäldig.», das Billett mit einem Gutschein je Person, ein Satz, Kalender (dezent, zwei Symbol-Knöpfe), Nebenaktionen als Textlinks. Die eine Hauptaktion steht im Fuss («Wiitersäge»). Signalfarbe nur am Abriss des Billetts. -->
+    <section class="bild bild--text bild--lang plakat plakat--schluss" id="s8" data-teil="schluss" aria-labelledby="t8" hidden>
+      <div class="bild__text bild__text--schluss" id="schluss-b">
+        <h2 id="t8" class="titel" tabindex="-1"><span id="schluss-merci">Danke für dini Aamäldig.</span></h2>
+        <div class="ticket ticket--gross abriss" id="abriss" data-signatur="druck" aria-live="polite">
+          <div class="ticket__haupt">
+            <p class="ticket__zeile"><span data-t="ticket.datum">29. Januar 2027</span> <span data-t="wo.uhr1">Ab 19:30</span></p>
+            <p class="ticket__name" id="abriss-name"></p>
+            <p class="ticket__ort" data-t="ticket.ort">Käsekick, Landenbergstrasse 10</p>
+          </div>
+          <div class="ticket__abriss"><p class="ticket__zahl" id="abriss-zahl">1</p><p class="ticket__einheit" id="abriss-einheit">Person</p></div>
+          <ul class="ticket__scheine" id="scheine" aria-label="Guetschii, eine pro Person" data-ta-aria-label="schein.liste@aria-label"></ul>
+        </div>
+        <p class="schluss__gilt" data-t="schluss.gilt">Mir gsehnd üs am 29. Januar ab 19:30.</p>
+        <div class="kal">
+          <p class="kal__text" id="kal-text" data-t="schluss.kal">Trag's i din Kaländer ii.</p>
+          <div class="kal__knoepfe">
+            <button class="btn btn--symbol kal__knopf" type="button" id="ics" aria-label="Kaländer-Datei abelade, für Apple und anderi" data-ta-aria-label="schluss.ics@aria-label"><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><!-- Lucide «download» --><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="kal__name" aria-hidden="true">Apple</span></button>
+            <a class="btn btn--symbol kal__knopf" id="google" href="https://calendar.google.com/" target="_blank" rel="noopener" aria-label="Im Google-Kaländer iitrage, gaht i neuem Fänschter uf" data-ta-aria-label="schluss.google@aria-label"><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><!-- Lucide «calendar-plus» --><path d="M16 19h6"/><path d="M16 2v4"/><path d="M19 16v6"/><path d="M21 12.598V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.5"/><path d="M3 10h18"/><path d="M8 2v4"/></svg><span class="kal__name" aria-hidden="true">Google</span></a>
+          </div>
+        </div>
+        <p class="schluss__zahl" id="tafel-kopf" role="status"><b id="tafel-zahl">0</b> <span id="tafel-text">Lüüt sind bis jetzt aagmäldet.</span></p>
+        <p class="hinweis" id="tafel-hinweis"></p>
+        <div class="schluss__neben">
+          <button class="btn btn--still" type="button" id="nomal-spiele" data-t="schluss.nochmal">Nomal spiele</button>
+          <button class="btn btn--still" type="button" id="aendern" data-t="schluss.aendern">Zuesag ändere</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="ballone" id="ballone" aria-hidden="true"></div>
+  </main>
+
+  <dialog class="lichtkasten" id="folge-kasten" closedby="any" aria-label="Bildstrecke, gross" data-ta-aria-label="kasten.label">
+    <div class="lichtkasten__buehne">
+      <button class="btn btn--symbol btn--auf-bild lichtkasten__pfeil lichtkasten__pfeil--zurueck" type="button" data-lichtkasten-schritt="-1" aria-label="Vorheriges Bild" data-ta-aria-label="kaese.vor@aria-label"><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button>
+      <div class="lichtkasten__bild"><img alt="" width="1200" height="800" decoding="sync" hidden></div>
+      <button class="btn btn--symbol btn--auf-bild lichtkasten__pfeil lichtkasten__pfeil--weiter" type="button" data-lichtkasten-schritt="1" aria-label="Nächstes Bild" data-ta-aria-label="kaese.nach@aria-label"><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+      <button class="btn btn--symbol btn--auf-bild lichtkasten__zu" type="button" command="close" commandfor="folge-kasten" aria-label="Schliesse" data-ta-aria-label="kasten.zu" autofocus><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="lichtkasten__fuss"><p class="lichtkasten__titel"></p><p class="lichtkasten__zaehler t-data"></p></div>
+  </dialog>
+
+  <canvas class="konfetti" id="konfetti" aria-hidden="true"></canvas>
+
+  <!-- Fuss: links «Zrugg», rechts die eine Hauptaktion. Auf der Einleitung des Spiels ist der Fuss leer (die Hauptaktion «Abgmacht» liegt in der Mitte der Seite); in der laufenden Runde steht rechts «Überspringe» als Textlink. -->
+  <footer class="story__fuss">
+    <div class="fuss__knoepfe">
+      <button class="btn btn--still" type="button" id="zurueck"><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg><span data-t="zurueck">Zrugg</span></button>
+      <div class="fuss__haupt">
+        <button class="btn" type="button" id="weiter"><span data-t="weiter">Witer</span><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+        <button class="btn" type="button" id="senden" data-t="schluss.senden" hidden>Zuesag abschicke</button>
+        <button class="btn btn--still btn--ueberspringen" type="button" id="ueberspringen" hidden><span data-t="spiel.ueberspringen">Überspringe</span><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+        <button class="btn btn--mit-symbol" type="button" id="wiitersaege" hidden><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg><span data-t="schluss.teilen">Wiitersäge</span></button>
+        <button class="btn" type="button" id="umentscheiden" data-t="absage.knopf" hidden>Ich han mer's anders überleit</button>
+      </div>
+    </div>
+    <div class="story__balken" aria-hidden="true">
+      <div class="fortschritt fortschritt--schmal"><progress max="1" value="1" tabindex="-1"></progress></div>
+      <div class="fortschritt fortschritt--schmal"><progress max="1" value="0" tabindex="-1"></progress></div>
+      <div class="fortschritt fortschritt--schmal"><progress max="1" value="0" tabindex="-1"></progress></div>
+      <div class="fortschritt fortschritt--schmal"><progress max="1" value="0" tabindex="-1"></progress></div>
+      <div class="fortschritt fortschritt--schmal"><progress max="1" value="0" tabindex="-1"></progress></div>
+      <div class="fortschritt fortschritt--schmal"><progress max="1" value="0" tabindex="-1"></progress></div>
+      <div class="fortschritt fortschritt--schmal"><progress max="1" value="0" tabindex="-1"></progress></div>
+      <div class="fortschritt fortschritt--schmal"><progress max="1" value="0" tabindex="-1"></progress></div>
+    </div>
+  </footer>
+</div>
+</div>
+</div>
+</div>
+<div class="qr" id="qr" role="img" aria-label="QR-Code mit der Adresse dieser Seite" data-ta-aria-label="qr.bild@aria-label">
+  <div class="qr__karte">
+    <div id="qr-bild" aria-hidden="true"></div>
+    <p class="qr__text" data-t="qr.text">Mach d'Siite uf em Handy uf.</p>
+    <p class="qr__adresse hinweis" id="qr-adresse"></p>
+  </div>
+</div>
+</body>
+</html>

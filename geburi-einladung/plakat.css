@@ -1,0 +1,593 @@
+/* K12 «Plakatserie» (A-291.16), Runde 3 (Vasco 2026-12-01). Jede Ansicht ist ein vollflächiges Plakat in eigener Farbe:
+   Grotesk in Fett und schmal, linksbündig, harte Kanten, keine Rundungen, keine Schatten, kein Verlauf, kein Leuchten.
+   Frei vom Brand System; kern/ liefert nur die Mechanik der Bausteine, die Farben kommen von hier.
+   Eine Palette: c1 «Petrol» (Vasco 2026-12-01: «Mir gefällt … C1 Petrol am besten»). c2, c3 und ?farbe= entfallen.
+   Vier Druckfarben und ein Mischton:
+     dunkel  Petrol #0E4D5C: Grund von Käsekick und Rangliste, Tisch, Billett, Linien im Spielfeld
+     akzent  Orange #F28C28, die Signalfarbe: Grund von Start und Bisch debi, auf dunklem Grund die Tat und einzelne Wörter
+     creme   Papier #F4EDE1: Grund von Teilnahme und Schluss
+     tinte   #121212: Schrift, Grund von De Abig, Spiel und Absage
+     mittel  #819D9E, 50 % dunkel in creme: Ballonfarbe und Platzhalter der Fotos
+   Rot #D7263D steht nur an zwei Stellen: an den Strafballonen (mit Kreis, Naht und Minus als zweitem Merkmal) und am Fehler eines Felds der Teilnahme
+   (Vasco 2026-12-01: «muss rot leuchten»; mit dickerer Kante, Zeichen und Text als zweitem Merkmal).
+   Kontrast (WCAG 1.4.3, gerechnet, nicht gerundet): Creme auf Petrol 8.08, Orange auf Petrol 3.83 (nur grosse Schrift und Flächen), Tinte auf Orange 7.63, Petrol auf Creme 8.08,
+   Orange auf Tinte 7.63, Creme auf Tinte 16.10, Rot auf Creme 4.26 (nur grosse Schrift ab 18.66 px fett und Kanten).
+   Verboten als Schrift: Orange auf Creme (2.11), Petrol auf Tinte (1.99). Die Auszeichnung --stark steht darum nur in grosser Schrift (ab 24 px oder ab 18.66 px fett). */
+
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url(schrift/archivo.woff2) format('woff2');
+}
+
+/* ---------- Palette und Rollen ---------- */
+:root[data-mode] {
+  /* c1 «Petrol», die einzige Palette */
+  --k12-dunkel: #0E4D5C; --k12-akzent: #F28C28; --k12-creme: #F4EDE1; --k12-tinte: #121212; --k12-mittel: #819D9E;
+  --k12-rot: #D7263D;
+  /* Ballone: Fläche und Wertschrift je Wert (1, 2, 3, 5, 8), als Hex, weil das Konfetti nur Hex liest. Kleinster Abstand in OKLab 0.196, zu Rot mindestens 0.208. */
+  --k12-b1: #F4EDE1; --k12-b1-s: #121212; --k12-b2: #819D9E; --k12-b2-s: #121212; --k12-b3: #0E4D5C; --k12-b3-s: #F4EDE1;
+  --k12-b4: #F28C28; --k12-b4-s: #121212; --k12-b5: #121212; --k12-b5-s: #F4EDE1;
+  /* Vier Plakatgründe, je mit Schrift, Auszeichnung (nur gross) und Tat (die eine gefüllte Hauptaktion) */
+  --ga-grund: var(--k12-akzent); --ga-farbe: var(--k12-tinte); --ga-stark: var(--k12-dunkel); --ga-tat: var(--k12-tinte); --ga-tat-schrift: var(--k12-creme);
+  --gd-grund: var(--k12-dunkel); --gd-farbe: var(--k12-creme); --gd-stark: var(--k12-akzent); --gd-tat: var(--k12-akzent); --gd-tat-schrift: var(--k12-tinte);
+  --gt-grund: var(--k12-tinte); --gt-farbe: var(--k12-creme); --gt-stark: var(--k12-akzent); --gt-tat: var(--k12-akzent); --gt-tat-schrift: var(--k12-tinte);
+  --gc-grund: var(--k12-creme); --gc-farbe: var(--k12-tinte); --gc-stark: var(--k12-dunkel); --gc-tat: var(--k12-dunkel); --gc-tat-schrift: var(--k12-creme);
+  /* Start */
+  --grund: var(--ga-grund); --farbe: var(--ga-farbe); --stark: var(--ga-stark); --tat: var(--ga-tat); --tat-schrift: var(--ga-tat-schrift); --fokus: var(--ga-farbe);
+
+  --font-display: 'Archivo', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+  --font-ui: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-data: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --r-xs: 0; --r-sm: 0; --r-md: 0; --r-lg: 0; --r-xl: 0; --r-pill: 0; --rund: 0;
+  --fw-knopf: 750;
+  --border-w: 2px;
+
+  /* Typoskala aus festen Verhältnissen zur Grundschrift 17 px (Lehre typoskala: 0.75, 1, 1.5, 3, 6) */
+  --s-klein: .8125rem;  /* 0.75 */
+  --s-grund: 1.0625rem; /* 1 */
+  --s-mittel: 1.5625rem;/* 1.5 */
+  --s-gross: clamp(2.25rem, 1.4rem + 4.6cqi, 3.1875rem); /* bis 3 */
+  --s-riesig: clamp(4rem, 2rem + 14cqi, 6.375rem);       /* bis 6 */
+  --rand: 1.25rem;
+}
+/* Jede Ansicht ihr Plakat. Die Regeln stehen auf html, damit Seite, Bühne und Fuss dieselbe Fläche tragen. Nachbarn tragen nie denselben Grund:
+   Start akzent, Käsekick dunkel, De Abig tinte, Bisch debi akzent (Absage tinte), Teilnahme creme, Spiel tinte, Rangliste dunkel, Schluss creme. */
+html:has(#s1:not([hidden])), html:has(#s4:not([hidden])) {
+  --grund: var(--ga-grund); --farbe: var(--ga-farbe); --stark: var(--ga-stark); --tat: var(--ga-tat); --tat-schrift: var(--ga-tat-schrift); --fokus: var(--ga-farbe);
+}
+html:has(#s2:not([hidden])), html:has(#s7:not([hidden])) {
+  --grund: var(--gd-grund); --farbe: var(--gd-farbe); --stark: var(--gd-stark); --tat: var(--gd-tat); --tat-schrift: var(--gd-tat-schrift); --fokus: var(--gd-farbe);
+}
+html:has(#sabend:not([hidden])), html:has(#s6:not([hidden])), html:has(#absage:not([hidden])) {
+  --grund: var(--gt-grund); --farbe: var(--gt-farbe); --stark: var(--gt-stark); --tat: var(--gt-tat); --tat-schrift: var(--gt-tat-schrift); --fokus: var(--gt-tat);
+}
+html:has(#s5:not([hidden])), html:has(#s8:not([hidden])) {
+  --grund: var(--gc-grund); --farbe: var(--gc-farbe); --stark: var(--gc-stark); --tat: var(--gc-tat); --tat-schrift: var(--gc-tat-schrift); --fokus: var(--gc-tat);
+}
+
+/* Rollen auf die Namen der Kern-Bausteine legen (je Plakat neu berechnet, weil sie auf html stehen).
+   html:root[data-mode] schlägt :root[data-mode="light"] und :root[data-theme] des Kern-Themes. */
+html:root[data-mode] {
+  --surface-base: var(--grund); --surface-raised: var(--grund); --surface-overlay: var(--grund);
+  --ink: var(--farbe); --ink-muted: var(--farbe); --ink-faint: var(--farbe);
+  --border-strong: var(--farbe); --border-subtle: var(--farbe);
+  --accent: var(--tat); --accent-lift: var(--tat); --accent-hover: var(--tat); --accent-ink: var(--tat-schrift);
+  --accent-soft: color-mix(in srgb, var(--farbe) 14%, var(--grund)); --accent-soft-lift: var(--accent-soft);
+  --surface-state: color-mix(in srgb, var(--farbe) 14%, transparent);
+  --focus: var(--fokus);
+  --state-fail: var(--farbe); --state-pass: var(--farbe); --state-warn: var(--farbe);
+  /* Konfetti und Spiel (spiel.js liest diese Namen): nur die Palette */
+  --ton-1: var(--k12-akzent);
+  --k5-ballon-1: var(--k12-b1); --k5-ballon-2: var(--k12-b2); --k5-ballon-3: var(--k12-b3); --k5-ballon-4: var(--k12-b4); --k5-ballon-5: var(--k12-b5);
+  --k5-gold: var(--k12-akzent); --k5-figur-nein: var(--k12-tinte); --k5-ball: var(--k12-creme); --k5-ball-fleck: var(--k12-tinte);
+  --k5-glow: none;
+  color-scheme: light;
+  background: var(--grund);
+}
+html, body, .story, .rahmen__bildschirm { background: var(--grund); color: var(--farbe); }
+body { font-family: var(--font-ui); font-size: var(--s-grund); font-weight: 420; -webkit-font-smoothing: antialiased; }
+.story { isolation: isolate; }
+:focus-visible { outline: 3px solid var(--fokus); outline-offset: 3px; }
+
+/* ---------- Bühne: Handy zuerst, auch am Desktop ----------
+   Schmal oder niedrig: die Seite füllt den Bildschirm. Breit und hoch (Tablet, Desktop): die Seite steht im Handyformat (390 px) auf dem dunklen Grund,
+   mit harter Kante statt gezeichnetem Telefon. Mit Maus steht daneben der QR-Code (html.desktop). */
+.rahmen { display: flex; width: min(100%, 30rem); height: 100dvh; }
+.rahmen__bildschirm { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.qr { display: none; }
+/* Sehr hohe, schmale Fenster (höher als jedes Handy, etwa 600 x 1600): die Seite bleibt im Handyformat, höchstens 60 rem hoch, statt den Grund in die Länge zu ziehen. */
+@media (max-width: 43.9375rem) and (min-height: 62rem) {
+  body { background: var(--k12-dunkel); }
+  .rahmen { height: 60rem; outline: 3px solid var(--k12-creme); }
+}
+@media (min-width: 44rem) and (min-height: 34rem) {
+  body { background: var(--k12-dunkel); }
+  .buehne { padding-block: 0; }
+  .rahmen { width: 24.375rem; height: min(52.75rem, calc(100dvh - 2rem)); outline: 3px solid var(--k12-creme); }
+  html.desktop body { min-height: 100dvh; display: grid; grid-auto-flow: column; justify-content: center; align-items: center; gap: 2.5rem; padding: 1rem; }
+  html.desktop .buehne { min-height: 0; padding: 3px; } /* Platz für die Kante des Rahmens */
+  html.desktop .qr { display: grid; }
+}
+.qr__karte { display: grid; gap: var(--space-md); justify-items: start; text-align: left; padding: var(--space-lg); width: 19rem; background: var(--k12-akzent); color: var(--k12-tinte); border-radius: 0; }
+#qr-bild { width: 16rem; }
+#qr-bild svg { display: block; width: 100%; height: auto; }
+.qr .qr__text { margin: 0; font-size: 2rem; line-height: .94; color: var(--k12-tinte); text-wrap: balance; }
+.qr .qr__adresse { margin: 0; overflow-wrap: anywhere; color: var(--k12-tinte); }
+.sprite { position: absolute; }
+
+/* ---------- Schrift: ein Titelstil, gross und schmal; Hierarchie aus Grösse, nie aus Grau ---------- */
+.titel, .hervor, .ergebnis__titel, .qr__text {
+  font-family: var(--font-display); font-stretch: 75%; font-weight: 850; letter-spacing: -.015em; color: var(--farbe);
+}
+.titel { font-size: var(--s-gross); line-height: .94; text-wrap: balance; }
+.hervor { font-size: var(--s-mittel); line-height: 1.02; font-weight: 800; }
+:where(.bild) :is(p, li) { font-size: var(--s-grund); line-height: 1.4; }
+.t-lead, .gruppe > .t-lead { font-size: var(--s-mittel); line-height: 1.15; font-family: var(--font-display); font-stretch: 75%; font-weight: 700; }
+.ueberzeile {
+  margin: 0; font-family: var(--font-ui); font-size: var(--s-klein); font-weight: 750; text-transform: uppercase; letter-spacing: .08em; line-height: 1.3; color: var(--farbe);
+}
+.hinweis, .t-muted { font-size: var(--s-klein); color: var(--farbe); }
+/* Auszeichnung: einzelne Wörter in der Signalfarbe, nie ein ganzer Satz (Vasco 2026-11-30); nur in grosser Schrift (Kontrast oben). */
+.signal, .leuchtet { color: var(--stark); background: none; -webkit-text-fill-color: currentColor; }
+.feld__fehler { margin: 0; color: var(--farbe); font-weight: 750; font-size: .875rem !important; line-height: 1.3 !important; }
+.feld__fehler:empty { display: none; }
+.feld__fehler:not(:empty)::before { content: "■ "; }
+/* Teilnahme (Vasco 2026-12-01: «muss rot leuchten»): die Meldung steht rot und gross genug für Rot auf Creme (19 px, fett: grosse Schrift, 3:1 verlangt, 4.26 gerechnet). */
+.plakat--teil .felder .feld__fehler, .plakat--teil #senden-fehler { color: var(--k12-rot); font-family: var(--font-display); font-stretch: 75%; font-weight: 850; font-size: 1.1875rem !important; line-height: 1.15 !important; }
+
+/* Während spiel.js Höhen und Breiten misst (reserviere(), passe()), gilt kein Übergang: sonst zählt im selben Bild noch der alte Wert. */
+.story.misst, .story.misst * { transition: none !important; }
+/* Titel über die volle Breite (Vasco 2026-11-30): jede Zeile füllt die Breite, spiel.js setzt die Schriftgrösse (passe()). Ohne Skript gilt die Grösse hier. */
+.fit { display: block; width: 100%; --fit-max: 9; --fit-min: 1.25; text-wrap: nowrap; }
+.fit__zeile { display: block; width: max-content; white-space: nowrap; line-height: .9; font-size: 1.75rem; transition: none !important; } /* ohne Übergang: sonst misst passe() die alte Breite (der Kern setzt bei reduzierter Bewegung einen Übergang von 0.00001 s) */
+.fit__zeile + .fit__zeile { margin-top: .04em; }
+
+/* ---------- Kopf und Fuss ---------- */
+.story__kopf { padding-inline: var(--rand); padding-bottom: var(--space-md); } /* Runde 11: klarer Abstand zwischen Kopfzeile und Titel auf allen Seiten */
+/* Oben links das Datum, auf jeder Seite (Vasco 2026-11-30); kein Zähler mehr */
+.story__stand { margin: 0; color: var(--farbe); font-size: var(--s-klein); font-weight: 750; text-transform: uppercase; letter-spacing: .08em; line-height: 1.3; white-space: nowrap; }
+.story .sprachwahl { gap: 0; border: var(--border-w) solid var(--farbe); }
+.story .sprachwahl .umschaltknopf { width: auto; min-width: 2.75rem; padding-inline: var(--space-sm); border: 0; background: none; color: var(--farbe); }
+.story .sprachwahl .umschaltknopf[aria-pressed="true"] { background: var(--farbe); color: var(--grund); border: 0; }
+.story .sprachwahl .umschaltknopf[aria-pressed="false"]:hover { background: var(--accent-soft); color: var(--farbe); }
+.kuerzel { font-size: var(--s-klein); font-weight: 800; letter-spacing: .08em; }
+.story__fuss { padding-inline: var(--rand); }
+.story__balken { gap: 3px; }
+.story__balken progress { height: 4px; border: 0; background: color-mix(in srgb, var(--farbe) 28%, var(--grund)); }
+.story__balken progress::-webkit-progress-bar { background: color-mix(in srgb, var(--farbe) 28%, var(--grund)); }
+.story__balken progress::-webkit-progress-value { background: var(--farbe); }
+.story__balken progress::-moz-progress-bar { background: var(--farbe); }
+
+/* ---------- Knöpfe: eckig, flach, eine gefüllte Tat je Bildschirm ---------- */
+.story .btn, .qr .btn {
+  border-radius: 0; font-family: var(--font-ui); font-size: var(--s-grund); font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  min-height: 3rem; background: var(--tat); background-image: none; color: var(--tat-schrift); border: var(--border-w) solid var(--tat);
+}
+.story .btn:hover:where(:not(:disabled, [aria-disabled="true"])) { background: var(--tat); background-image: none; color: var(--tat-schrift); border-color: var(--farbe); }
+.story .btn--zwei, .story .tipp--nein { background: transparent; background-image: none; color: var(--farbe); border: var(--border-w) solid var(--farbe); }
+.story .btn--zwei:hover:where(:not(:disabled, [aria-disabled="true"])) { background: var(--accent-soft); background-image: none; color: var(--farbe); border-color: var(--farbe); }
+.story .btn--still { background: none; border-color: transparent; color: var(--farbe); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; padding-inline: var(--space-2xs); }
+.story .btn--still:hover:where(:not(:disabled)) { background: none; color: var(--farbe); border-color: transparent; text-decoration-thickness: 3px; }
+.story .btn--symbol { background: transparent; color: var(--farbe); border: var(--border-w) solid var(--farbe); }
+.story .btn:disabled { opacity: 1; background: transparent; color: var(--farbe); border-color: color-mix(in srgb, var(--farbe) 45%, var(--grund)); }
+.story:has(#s4:not([hidden])):not(.ja-gewaehlt) #weiter { background: transparent; border-color: color-mix(in srgb, var(--farbe) 45%, var(--grund)); color: var(--farbe); opacity: 1; }
+.story .btn--mit-symbol .symbol { stroke-width: 2.5; }
+/* Versalien nur für kurze Beschriftungen (k09-versalien-nur-kurz): Fuss, Ja und Nei, «Abgmacht». Knöpfe im Inhalt in normaler Schreibung, schmal und fett. */
+.story .bild .btn:not(.tipp, .btn--mitte) { text-transform: none; letter-spacing: 0; font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: 1.1875rem; }
+.story .fuss__knoepfe .btn { letter-spacing: .02em; font-size: 1rem; white-space: nowrap; }
+.fuss__haupt { min-width: 0; }
+.fuss__haupt .btn { padding-inline: var(--space-sm); min-width: 0; }
+.fuss__haupt #weiter { width: 10rem; justify-content: space-between; }
+/* «Überspringe»: Textlink unten rechts (Vasco 2026-11-30), kein Kasten */
+.story .btn--ueberspringen, .story .btn--ueberspringen:hover:where(:not(:disabled)) { width: auto; min-width: 0; justify-content: flex-end; text-align: right; background: none; border-color: transparent; color: var(--farbe); gap: var(--space-2xs); }
+@media (hover: none) {
+  .story .btn--zwei:hover, .story .tipp--nein:hover, .story.ja-gewaehlt .tipp--ja:hover, .story .btn--symbol:hover { background: transparent; }
+}
+
+/* ---------- Felder (Runde 12, Vasco 2026-12-01: «Spacing sehr schlimm, Eingabeboxen unnötig riesig») ----------
+   Raster: Label zu Feld 7 px, Feld zu Hinweis 6 px, Gruppe zu Gruppe 22 px. Feld 48 px hoch, Kante 2 px, Schrift 17 px (iOS zoomt unter 16 px). */
+.felder { max-width: none; gap: 1.375rem; }
+.felder .feld { gap: .375rem; }
+.felder .feld__eingabe { gap: .4375rem; }
+.story .feld input { border-radius: 0; border: 2px solid var(--farbe); background: var(--grund); color: var(--farbe); font-family: var(--font-ui); font-weight: 600; font-size: 1.0625rem; line-height: 1.3; min-height: 3rem; padding-block: .25rem; padding-inline: 1rem; }
+.story .feld input:focus-visible { box-shadow: none; outline: 3px solid var(--fokus); outline-offset: 2px; border-color: var(--farbe); }
+/* Fehler am Feld: das Feld leuchtet rot (Kante 2 px rot, 1 px roter Ring innen, ein Hauch Rot im Feld), dazu Zeichen und Text darunter;
+   nie nur Farbe (k06-fehler-am-feld-mit-rahmen-symbol-und-text). Der Fokusring bleibt frei für den Fokus und ist am falschen Feld ebenfalls rot. */
+.story .feld input[aria-invalid="true"] { border-color: var(--k12-rot); box-shadow: inset 0 0 0 1px var(--k12-rot); background: color-mix(in srgb, var(--k12-rot) 8%, var(--grund)); }
+.story .feld input[aria-invalid="true"]:focus-visible { box-shadow: inset 0 0 0 1px var(--k12-rot); outline-color: var(--k12-rot); border-color: var(--k12-rot); }
+@keyframes ruettelt { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+/* Label: normale Schrift, 15 px, halbfett, keine Versalien (k06-labels-ueber-dem-feld) */
+.feld__eingabe > label { font-size: .9375rem; font-weight: 600; line-height: 1.3; text-transform: none; letter-spacing: 0; color: var(--farbe); }
+/* Kennzeichnung: Pflichtfelder bleiben ohne Zeichen, freiwillige Felder tragen «(freiwillig)» in normaler Schrift (k06-freiwillige-felder-markieren) */
+.feld .feld__frei { font-weight: 400; color: var(--farbe); }
+.feld .feld__frei::before { content: "("; }
+.feld .feld__frei::after { content: ")"; }
+.feld .feld__frei[hidden] { display: none; }
+.feld__hinweis[hidden] { display: none; }
+.mitglied-haken { display: flex; align-items: center; gap: .75rem; min-height: 44px; cursor: pointer; font-weight: 700; color: var(--farbe); justify-self: start; }
+/* Eigenes Kästchen in der Linie der Felder (Rand wie die Eingabefelder); angekreuzt ein voller Block in Tinte. Klasse nicht «haken»: die heisst im Kern schon so und versteckt das Kästchen. */
+.mitglied-haken input { -webkit-appearance: none; appearance: none; flex: none; width: 1.75rem; height: 1.75rem; margin: 0; padding: 4px; border: 3px solid var(--farbe); border-radius: 0; background: var(--grund); background-clip: content-box; color: var(--farbe); cursor: pointer; }
+.mitglied-haken input:checked { background-color: var(--farbe); }
+.mitglied-haken input:focus-visible { outline: 3px solid var(--farbe); outline-offset: 3px; }
+/* Teilnahme (Vasco 2026-12-02: «Spacing ist zu gross zwischen allen Elementen») */
+#s5 .felder { gap: var(--space-md); }
+#s5 .bild__text { gap: var(--space-md); }
+.feld__hinweis { margin: 0; font-size: var(--s-klein) !important; line-height: 1.35 !important; color: var(--farbe); }
+:where(input, textarea)::placeholder { color: color-mix(in srgb, var(--farbe) 68%, var(--grund)); opacity: 1; }
+.story .feld__leeren { border-radius: 0; color: var(--farbe); }
+.begleiter { gap: 1.375rem; }
+.begleiter__zeile { gap: .5rem; align-items: end; }
+.begleiter__zeile .btn--symbol { border-radius: 0; border-width: 2px; height: 3rem; width: 3rem; min-height: 0; padding: 0; }
+/* «+ no öpper»: schlanker Knopf, 44 px hoch, dünner Rahmen, so breit wie der Inhalt */
+.mehr-zeile { margin: 0; justify-self: start; }
+.story .mehr-zeile .btn { width: auto; min-width: 0; min-height: 2.75rem; height: 2.75rem; padding-block: 0; padding-inline: 1rem; border-width: 1.5px; font-size: 1rem; }
+
+/* ---------- Aufklappen: Linie oben und unten, wie ein Fahrplan ---------- */
+.story .aufklapp, .aufklapp-gruppe .aufklapp { background: none; border: 0; border-top: 3px solid var(--farbe); border-bottom: 3px solid var(--farbe); border-radius: 0; }
+.story .aufklapp > summary { background: none; color: var(--farbe); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: var(--s-klein); min-height: 2.75rem; border-bottom: 0; }
+.story .aufklapp > summary:hover { background: none; text-decoration: underline; }
+.story .aufklapp[open] > summary { border-bottom: 0; }
+.story .aufklapp > :not(summary) { background: none; border: 0; }
+
+/* ======================= Die Plakate ======================= */
+
+/* ---------- Textplakate: kein Blatt, kein Kasten; der Grund ist das Plakat ---------- */
+.bild--text .bild__text { padding: var(--space-sm) var(--rand) var(--space-xl); gap: var(--space-lg); }
+.kopfgruppe { gap: var(--space-xs); }
+
+/* ---------- 1 Start (akzent): S1 «Hinter mir» ----------
+   Vasco steht vor der 3 und hinter der 5: dieselbe Ziffer liegt zweimal übereinander, hinten ist nur die 3 gefüllt, vorn nur die 5. Die 35 ist nur hier ein Motiv.
+   Zahl und Foto sind EIN Motiv (Vasco 2026-11-30: «Wenn 35 und mein Bild nicht gleich responsive sind …»): beide hängen im Kasten .start__motiv mit festem
+   Seitenverhältnis 1000:1092. Die Zahl füllt die Breite des Kastens, das Foto steht in Prozent davon; der Kasten selbst wächst und schrumpft als Ganzes
+   mit der Bühne (so breit wie die Bühne, höchstens so hoch wie sie: cqw und cqh der Bühne). Er steht unten auf der Linie der Einladung, die Vasco an den
+   Oberschenkeln schneidet, immer an derselben Stelle. Masse aus der abgenommenen S1 bei 390 x 844: Zahl 390 x 337.3, Foto 296.4 x 446.1, Kopfkante 129.3 px unter der Zahlkante. */
+.plakat--start:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; position: relative; }
+.titel--start { grid-row: 1; grid-column: 1; margin: 0; padding: var(--space-2xs) var(--rand) 0; position: relative; z-index: 6; font-size: clamp(2.5rem, 1.6rem + 5.2cqi, 5.25rem); line-height: .92; }
+.start__buehne { grid-row: 2; grid-column: 1; container-type: size; display: grid; align-items: end; justify-items: center; min-width: 0; min-height: 0; padding-top: var(--space-sm); overflow: hidden; } /* die Bühne schneidet: unten hart auf der Linie */
+.start__motiv { position: relative; width: min(100cqw, 100cqh * 1000 / 1092); aspect-ratio: 1000 / 1092; }
+.riesig { position: absolute; left: 0; top: 0; display: block; width: 100%; height: auto; aspect-ratio: 83.7 / 72.4; overflow: visible; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.riesig text { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; font-size: 100px; fill: var(--stark); }
+.riesig--hinten { z-index: 1; }
+.riesig--vorn { z-index: 3; }
+.start__foto { position: absolute; z-index: 2; left: 11.28%; top: 30.35%; width: 76%; height: auto; display: block; max-width: none; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.start__unten { grid-row: 3; grid-column: 1; position: relative; z-index: 5; display: grid; gap: var(--space-xs); background: var(--grund); border-top: 3px solid var(--farbe); padding: var(--space-sm) var(--rand) var(--space-2xs); }
+.plakat__unter { margin: 0; font-family: var(--font-display); font-stretch: 75%; font-weight: 750; font-size: var(--s-mittel) !important; line-height: 1.08 !important; white-space: pre-line; text-wrap: wrap; }
+/* «Iiladig»: ein Wort als deckender Balken (gedruckt, nicht leuchtend) */
+.plakat__unter .signal { background: var(--tat); color: var(--tat-schrift); padding: 0 .15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.weiterleitung { margin: 0; color: var(--farbe); }
+.weiterleitung[hidden] { display: none; }
+
+/* ---------- 2 Käsekick (dunkel): Titel über die Breite, Fotos als harter Streifen ---------- */
+.plakat--kaese .bild__text { padding-top: var(--space-2xs); gap: var(--space-md); }
+.titel--zwei { margin: 0; }
+/* Unterzeile des Käsekick-Titels (Runde 11, Vasco: «DIESE SCHRIFT soll kleiner werden»): ein Fliesstext in 60 % der Grösse, bei der die erste Zeile die Breite füllt (passe() in spiel.js, Faktor 0.6); bricht von selbst um, höchstens zwei Zeilen. */
+.fit--unter { text-wrap: balance; white-space: normal; }
+.fit--unter .fit__zeile { display: inline; width: auto; white-space: normal; font-size: inherit; line-height: inherit; }
+.fit--unter { line-height: .98; }
+/* TFCZ-Link: Wort mit Pfeil, Zielfläche mindestens 44 px hoch über ein Pseudo-Element (Runde 11) */
+.tfcz-link { position: relative; color: inherit; text-decoration: underline; text-underline-offset: .12em; text-decoration-thickness: .06em; white-space: nowrap; }
+.tfcz-link::after { content: ''; position: absolute; left: -.2em; right: -.2em; top: 50%; height: 44px; transform: translateY(-50%); }
+.tfcz-link__pfeil { display: inline-block; width: .6em; height: .6em; margin-left: .12em; vertical-align: .12em; }
+/* Fotos: alle im gleichen Hochformat 3:4 (die Dateien bahn-NN.webp sind schon so zugeschnitten); ohne Pfeile, Wischen bleibt, die Bahn blättert von selbst (spiel.js, scrollTo).
+   Der Betrachter zeigt das ganze Bild. Solange ein Bild lädt, steht der Kasten im Mischton da, nie leer. */
+.bilderfolge { --folge-h: min(13.5rem, 27cqh); margin-inline: calc(var(--rand) * -1); width: calc(100% + 2 * var(--rand)); }
+.bilderfolge .verhaeltnis, .folge-knopf { border-radius: 0; }
+.bilderfolge__bahn { gap: 0; padding-inline: var(--rand); scroll-padding-inline: var(--rand); scroll-snap-type: none; scroll-behavior: auto; }
+.bilderfolge__zug { flex: none; display: flex; gap: 4px; width: max-content; }
+.bilderfolge .verhaeltnis, .bilderfolge .verhaeltnis:has(> img:not([src])) { display: block; aspect-ratio: 3 / 4; height: var(--folge-h); width: calc(var(--folge-h) * 3 / 4); background: var(--k12-mittel); border: 0; }
+.bilderfolge .verhaeltnis > img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; object-position: 50% 35%; }
+.bilderfolge .verhaeltnis > img:not([src]) { visibility: hidden; }
+/* Safari (Mac 27.2, gemessen 2026-12-02) gab dem Knopf und der Figur die Eigenbreite der Datei (480 px) statt der Kastenbreite: je Foto 480 px Leere in der Bahn.
+   Darum hat der Kasten eine feste Breite und Knopf und Figur sind nie breiter als er. */
+.bilderfolge__bild, .bilderfolge .folge-knopf { width: max-content; }
+/* «Meh Infos»: jede Zeile im selben Raster, 12 px über und unter dem Text und eine Haarlinie dazwischen (k11-gleiche-elemente-gleicher-abstand, k11-8-punkt-skala) */
+.plakat--kaese .aufklapp > :not(summary) { padding: 0; }
+.punkte { gap: 0; width: 100%; }
+.punkte li { width: 100%; padding-block: var(--space-sm); border-top: 1.5px solid color-mix(in srgb, var(--farbe) 40%, var(--grund)); }
+.punkte .stark { font-weight: 800; color: var(--farbe); }
+
+/* ---------- 3 De Abig (tinte): der Ablauf in drei Schritten, die Schrittziffer als Plakatziffer links, Linien wie im Fahrplan ---------- */
+.plakat--abend .bild__text { padding-top: var(--space-2xs); gap: var(--space-md); }
+.plan { list-style: none; margin: 0; padding: 0; display: grid; width: 100%; border-top: 3px solid var(--farbe); }
+.plan__schritt { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); column-gap: var(--space-sm); align-items: start; align-content: start; padding-block: var(--space-sm); border-bottom: 1.5px solid var(--farbe); }
+.plan__nr { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; font-size: 4rem; line-height: .78; color: var(--stark); }
+.plan__text { display: grid; gap: 2px; padding-top: .05em; justify-items: start; }
+.plan__text > p { margin: 0; font-size: var(--s-grund); line-height: 1.35; }
+.plan__text > .plan__kopf { font-family: var(--font-display); font-stretch: 75%; font-weight: 850; font-size: var(--s-mittel); line-height: 1.05; }
+.plan__text > .plan__tat { margin-top: var(--space-xs); }
+/* Adresse mit kleinem Symbolknopf (Runde 11): quadratisch 44 x 44, dünner Rahmen in Creme, rechts oben bei der Adresse */
+.plan__adresse { display: flex; align-items: flex-start; gap: var(--space-sm); width: 100%; justify-content: space-between; }
+.plan__adresse > p { margin: 0; min-width: 0; font-size: var(--s-grund); line-height: 1.35; padding-top: .55rem; }
+.plan__karte { flex: none; box-sizing: border-box; width: 44px; height: 44px; display: grid; place-items: center; color: var(--farbe); border: 1.5px solid var(--farbe); border-radius: 0; background: none; }
+.plan__karte .symbol { width: 22px; height: 22px; }
+
+/* ---------- 4 Bisch debi (akzent): der Tisch als flaches Plakatbild ---------- */
+.spiel__kopf { padding: var(--space-2xs) var(--rand) 0; justify-items: stretch; }
+.plakat--zusage .fit { --fit-max: 3.25; }
+.spiel__feld { padding-inline: var(--rand); }
+.story .tipp { width: min(17rem, 88%); letter-spacing: .03em; }
+.story .tipp--ja { background: var(--tat); color: var(--tat-schrift); border-color: var(--tat); }
+.story.ja-gewaehlt .tipp--ja { background: transparent; color: var(--farbe); border-color: var(--farbe); }
+.story.ja-gewaehlt .tipp--ja:hover:where(:not(:disabled)) { background: var(--accent-soft); color: var(--farbe); }
+.t-rahmen { fill: var(--k12-dunkel); stroke: var(--k12-tinte); stroke-width: 4; }
+.t-linie { stroke: var(--k12-creme); stroke-width: 2; }
+.t-stab { fill: var(--k12-creme); }
+.t-tor { stroke: var(--k12-creme); stroke-width: 3; }
+.t-tor--nein { fill: var(--k12-tinte); }
+.t-tor--ja { fill: var(--k12-akzent); }
+/* Torwart (Runde 12): freigestellter Kopf als WebP mit Alpha, ohne Kreis und Ring; die Füsschen in der Farbe seines Tors (Ja akzent, Nei creme) zeigen je zum Spielfeld. */
+.t-fuss { stroke: var(--k12-tinte); stroke-width: 1; }
+.wart--ja .t-fuss { fill: var(--k12-akzent); }
+.wart--nein .t-fuss { fill: var(--k12-creme); }
+.b-ball { fill: var(--k12-creme); stroke: var(--k12-tinte); stroke-width: 1.2; }
+.b-fleck { fill: var(--k12-tinte); }
+.b-naht { stroke: var(--k12-tinte); stroke-width: 1; fill: none; }
+.spruch { background: var(--k12-creme); color: var(--k12-tinte); border-radius: 0; font-family: var(--font-display); font-stretch: 75%; font-weight: 900; text-transform: none; text-shadow: none; padding: var(--space-xs) var(--space-sm); }
+
+/* ---------- Absage (tinte) ---------- */
+.plakat--absage .foto-frei { width: 100%; }
+.plakat--absage .foto--absage { width: 100%; height: min(34cqh, 20rem); max-height: none; object-fit: cover; object-position: 50% 25%; border-radius: 0; }
+
+/* Absage ohne vorherige Zusage (Runde 3, Punkt 15): Feld für den Vornamen und ein Knopf mit Kante; die gefüllte Tat der Seite bleibt «Ich han mer's anders überleit» im Fuss. */
+.felder[hidden], .intro__preis[hidden] { display: none; }
+.absage__form { max-width: none; }
+
+/* ---------- 5 Teilnahme (creme) und das Billett ----------
+   Billett (Vasco 2026-11-30: «in Ticketform»): links Datum, Name und Ort auf dunkel, rechts der Abriss in der Signalfarbe mit der Zahl der Personen.
+   Die Abrisskante ist eine gestrichelte Linie in der Farbe des Grunds, oben und unten je eine Kerbe (ein Quadrat auf der Spitze). Keine Rundung. */
+.ticket { position: relative; align-self: stretch; justify-self: stretch; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; background: var(--k12-dunkel); color: var(--k12-creme); }
+.ticket[hidden] { display: none; }
+.ticket p { margin: 0; }
+.ticket__haupt { display: grid; gap: var(--space-xs); align-content: space-between; min-width: 0; padding: var(--space-sm) var(--space-md); }
+.ticket__zeile, .ticket__ort, .ticket__einheit { font-size: var(--s-klein) !important; line-height: 1.3 !important; font-weight: 750; text-transform: uppercase; letter-spacing: .08em; }
+.ticket__ort { text-transform: none; letter-spacing: .02em; overflow-wrap: anywhere; text-wrap: balance; }
+.ticket__zeile span { display: inline-block; }
+.ticket__zeile span:not(:last-child)::after { content: "\00a0·"; }
+.ticket__name { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; font-size: clamp(2.25rem, 1.2rem + 7cqi, 3.25rem) !important; line-height: .9 !important; overflow-wrap: anywhere; color: var(--k12-creme); }
+.ticket__abriss { position: relative; display: grid; align-content: center; justify-items: center; gap: var(--space-2xs); min-width: 5.75rem; padding: var(--space-sm); background: var(--k12-akzent); color: var(--k12-tinte); border-left: 3px dashed var(--grund); }
+.ticket__abriss::before, .ticket__abriss::after { content: ""; position: absolute; left: -1.5px; width: .9rem; height: .9rem; background: var(--grund); transform: translate(-50%, -50%) rotate(45deg); }
+.ticket__abriss::before { top: 0; }
+.ticket__abriss::after { top: 100%; }
+.ticket__zahl { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; font-size: 3.75rem !important; line-height: .8 !important; font-variant-numeric: tabular-nums; }
+.ticket--gross .ticket__haupt { padding-block: var(--space-md); gap: var(--space-sm); }
+.ticket--gross .ticket__name { font-size: clamp(2.75rem, 1.4rem + 9cqi, 4rem) !important; }
+.ticket--gross .ticket__zahl { font-size: 4.5rem !important; }
+/* Gutscheine im Billett (Vasco 2026-12-01): je Person einer, zum Abreissen. Oben die Abrisskante wie am Abriss rechts, zwischen den Gutscheinen eine gestrichelte Linie.
+   Zwei Zeilen an der linken Kante des Billetts: für wen (klein, Versalien, höchstens fünf Wörter: k09-versalien-nur-kurz), was (20 px fett, Creme auf Petrol 8.08). */
+.ticket__scheine { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; border-top: 3px dashed var(--grund); }
+.ticket__scheine:empty { display: none; }
+.schein { display: grid; gap: var(--space-3xs); padding: var(--space-sm) var(--space-md); color: var(--k12-creme); }
+.schein + .schein { border-top: 1.5px dashed var(--k12-creme); }
+.schein__wer { font-size: var(--s-klein); line-height: 1.3; font-weight: 750; text-transform: uppercase; letter-spacing: .08em; overflow-wrap: anywhere; }
+.schein__was { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: 1.25rem; line-height: 1.1; }
+#senden-fehler:empty { display: none; }
+
+/* ---------- 6 Spiel (tinte), Runde 3: oben klein «Minispiel», die Aufgabe als Titel, das Versprechen als Text, «Abgmacht» in der Mitte; dann die Runde, die Zeit ist die Riesenzahl ---------- */
+.spiel2__kopf { padding: var(--space-xs) var(--rand) 0; justify-items: start; }
+.spiel2__kopf > * { text-align: left; }
+.spiel__marke { margin: 0; font-family: var(--font-ui); font-size: var(--s-klein); font-weight: 750; text-transform: uppercase; letter-spacing: .08em; line-height: 1.3; color: var(--farbe); }
+.bild--spiel2 { text-align: left; }
+/* Drei Zeilen: oben Titel und Text (unten angeschlagen), in der Mitte «Abgmacht», unten gleich viel Luft wie oben. So steht der Knopf in der Mitte der Fläche, auf jeder Höhe.
+   Nähe: Titel und Text gehören zusammen (12 px), der Knopf steht mit 32 px ab (k11-naehe-bildet-gruppen). */
+.intro { grid-template-rows: minmax(min-content, 1fr) auto 1fr; justify-items: stretch; align-content: stretch; gap: var(--space-xl) 0; padding: var(--space-md) var(--rand); }
+.intro__text { align-self: end; display: grid; gap: var(--space-sm); }
+.intro__text > * { margin: 0; text-align: left; }
+.intro[hidden] { display: none; }
+.intro > * { text-align: left; }
+.intro .hervor { font-size: var(--s-gross); line-height: .94; font-weight: 850; }
+.intro__preis { margin: 0; font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: var(--s-mittel) !important; line-height: 1.08 !important; white-space: pre-line; text-wrap: wrap; }
+/* «Abgmacht»: die Hauptaktion in der Mitte der Seite, über die ganze Breite (Vasco 2026-11-30) */
+.story .btn--mitte { width: 100%; min-height: 3.75rem; justify-content: center; text-align: center; font-size: 1.25rem; letter-spacing: .08em; }
+/* Frist des Preises (Runde 3, Punkt 14): klein unter «Abgmacht» und unter der Rangliste, immer an der linken Kante */
+.intro__tat { display: grid; gap: var(--space-xs); }
+.frist { margin: 0; font-size: var(--s-klein) !important; line-height: 1.35 !important; font-weight: 650; color: var(--farbe); text-align: left; }
+/* Auf der Einleitung ist «Überspringe» gesperrt und unsichtbar; der Platz bleibt, damit der Fuss nicht springt. */
+.story .fuss__knoepfe .btn--ueberspringen:disabled { visibility: hidden; }
+.hud { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding: var(--space-xs) var(--rand) var(--space-xs); gap: 0 var(--space-md); }
+.hud .hud__tempo { display: none; }
+.hud p { justify-items: start; text-align: left; }
+.hud .hinweis { font-size: var(--s-klein); font-weight: 750; text-transform: uppercase; letter-spacing: .08em; }
+.hud .hud__zeit b { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; font-size: var(--s-riesig); line-height: .82; }
+.hud .hud__punkte { justify-items: end; text-align: right; }
+.hud .hud__punkte b { font-family: var(--font-display); font-stretch: 75%; font-weight: 850; font-size: var(--s-mittel); line-height: 1; }
+.hud__balken progress { height: 6px; border: 0; background: color-mix(in srgb, var(--farbe) 25%, var(--grund)); }
+.hud__balken progress::-webkit-progress-bar { background: color-mix(in srgb, var(--farbe) 25%, var(--grund)); }
+.hud__balken progress::-webkit-progress-value { background: var(--farbe); }
+.hud__balken progress::-moz-progress-bar { background: var(--farbe); }
+.spielfeld { margin-inline: var(--rand); border-radius: 0; background: var(--k12-tinte); border: 3px solid var(--farbe); }
+/* Grund des Spielfelds (Runde 3, Vasco: «ein schwarzer Hintergrund hat zu wenig Dynamik … Linien … sehr dezent»): zwei Lagen ruhiger Wellenlinien in Petrol auf Tinte,
+   wie Luftströmungen, die langsam gegeneinander ziehen (60 s und 96 s je Durchlauf). Flach, ohne Verlauf, ohne Leuchten. Petrol auf Tinte misst 1.99: die Linien bleiben Grund.
+   Ballone tragen eine Kante in Creme und stehen darum auf jeder Linie ab (k10-wcag-1-4-11-nichttext). Nur transform bewegt sich (eigene Ebene), bei prefers-reduced-motion steht alles still. */
+.spielfeld::before, .spielfeld::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: -1; pointer-events: none; background-repeat: repeat; }
+.spielfeld::before { left: 0; width: calc(100% + 480px); background-size: 480px 240px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='240' viewBox='0 0 480 240' fill='none' stroke='%230E4D5C' stroke-width='2.5'%3E%3Cpath d='M-480 44Q-360 4 -240 44T0 44T240 44T480 44T720 44'/%3E%3Cpath d='M-120 124Q0 92 120 124T360 124T600 124'/%3E%3Cpath d='M-480 204Q-360 228 -240 204T0 204T240 204T480 204T720 204'/%3E%3C/svg%3E"); }
+.spielfeld::after { left: -640px; width: calc(100% + 640px); background-size: 640px 320px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320' viewBox='0 0 640 320' fill='none' stroke='%230E4D5C' stroke-opacity='.55' stroke-width='6'%3E%3Cpath d='M-640 90Q-480 150 -320 90T0 90T320 90T640 90T960 90'/%3E%3Cpath d='M-160 250Q0 200 160 250T480 250T800 250'/%3E%3C/svg%3E"); }
+@keyframes zieht-links { to { transform: translate3d(-480px, 0, 0); } }
+@keyframes zieht-rechts { to { transform: translate3d(640px, 0, 0); } }
+/* Ballone: Kante in der Schriftfarbe des Plakats, damit jeder Ballon auf jedem Grund absteht (auch Tinte auf Tinte im Spiel; k10-wcag-1-4-11-nichttext) */
+.ballon__koerper { fill: var(--b); stroke: var(--farbe); stroke-width: 1.5; }
+.ballon__knoten { fill: var(--b); stroke: var(--farbe); stroke-width: 1; }
+.ballon__glanz { display: none; }
+.ballon__schnur { stroke: var(--farbe); fill: none; stroke-width: 1.2; }
+.ballon__wert { font: 900 15px/1 var(--font-display); font-stretch: 75%; fill: var(--bs, var(--k12-creme)); }
+.ballon--p1 { --bs: var(--k12-b1-s); } .ballon--p2 { --bs: var(--k12-b2-s); } .ballon--p3 { --bs: var(--k12-b3-s); } .ballon--p5 { --bs: var(--k12-b4-s); } .ballon--p8 { --bs: var(--k12-b5-s); }
+/* Strafballone: Rot in jeder Palette, dazu Kreis statt Oval, Töggeliball-Naht und Minus (k10-nie-farbe-allein). Creme auf Rot misst nur 4.26,
+   darum trägt die Zahl eine Kontur in Tinte (paint-order: erst Kontur, dann Füllung). Die Kante ist Creme, damit der Ball auf Tinte absteht. */
+.ballon--minus .ballon__koerper { fill: var(--k12-rot); stroke: var(--k12-creme); stroke-width: 3; }
+.ballon--minus .ballon__wert { fill: var(--k12-creme); font-size: 16px; stroke: var(--k12-tinte); stroke-width: 2.5px; stroke-linejoin: round; paint-order: stroke fill; }
+.ballon--minus .b-fleck, .ballon--minus .b-naht { opacity: .5; }
+.ballon--vasco .ballon__koerper { fill: var(--k12-creme); stroke: var(--k12-akzent); stroke-width: 3; }
+.ballon__bonus { fill: var(--k12-akzent); stroke: none; }
+.ballon__bonus-text { font: 900 8.5px/1 var(--font-display); fill: var(--k12-tinte); }
+.ballon.weggesprengt { transition: scale 300ms ease-in, opacity 300ms ease-in; scale: .25; opacity: 0; }
+.ballon.boom { transition: scale 220ms cubic-bezier(.2, 1.6, .4, 1), opacity 400ms ease-in; scale: 2.2; opacity: 0; }
+.schock { position: absolute; z-index: 6; border-radius: 50%; border: .3rem solid var(--farbe); pointer-events: none; }
+.blitz { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: color-mix(in srgb, var(--k12-creme) 55%, transparent); }
+.punkt-hinweis { color: var(--farbe); text-shadow: none; font-family: var(--font-display); font-stretch: 75%; font-weight: 900; font-size: var(--s-mittel); }
+.punkt-hinweis--minus { color: var(--stark); }
+.punkt-hinweis--gross { font-size: var(--s-gross); }
+.legende__punkt { display: inline-block; width: 1.1rem; height: 1.4rem; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: var(--b); border: 2px solid var(--farbe); }
+.legende__punkt--minus { background: var(--k12-rot); border: .18rem solid var(--k12-creme); border-radius: 50%; width: 1.3rem; height: 1.3rem; }
+.legende__punkt--vasco { background: var(--k12-creme) url("fotos/vasco-kopf-tor.webp") center / cover; border: .15rem solid var(--k12-akzent); border-radius: 50%; width: 1.4rem; height: 1.4rem; }
+
+/* ---------- 7 Rangliste (dunkel): Resultattafel ----------
+   Runde 3 (Vasco: «Hierarchie komisch … unterschiedliche Schriftgrössen … unterschiedliche Anschlagpunkte … eleganter»): der Kopf hat zwei Schriftgrössen, die Überschrift
+   und den Satz mit der Punktzahl. Alles steht an einer linken Kante: Überschrift, Punktzahl, Rang, Hinweis, Aufklappzeile (k11-ausrichtung-zeigt-zugehoerigkeit, k11-konsistente-ausrichtung).
+   Die Zeilen der Liste haben innen 8 px Luft, die Liste hängt darum 8 px über; so steht der Rang auf der Kante der Überschrift, und die eigene Zeile hat ringsum Fläche. */
+#s7 .bild__text { gap: var(--space-md); padding-bottom: var(--space-sm); }
+#s7 .kopfgruppe { gap: var(--space-xs); width: 100%; }
+.ergebnis { margin: 0; font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: var(--s-mittel) !important; line-height: 1.1 !important; color: var(--farbe); }
+.erster { margin: var(--space-xs) 0 0; font-weight: 700; color: var(--farbe); }
+.erster[hidden] { display: none; }
+.erster .signal { font-family: var(--font-display); font-stretch: 75%; font-weight: 900; }
+.ergebnis b { color: var(--stark); font-weight: 900; font-variant-numeric: tabular-nums; }
+#erg-fehler:empty { display: none; }
+.bild--text .rangliste, .rangliste {
+  --zeile: 2.5rem; background: none; border: 0; border-radius: 0; border-top: 3px solid var(--farbe); border-bottom: 3px solid var(--farbe);
+  height: clamp(calc(var(--zeile) * 4), round(down, calc(100cqh - 25rem), var(--zeile)), calc(var(--zeile) * 9));
+  width: calc(100% + 2 * var(--space-xs)); margin-inline: calc(var(--space-xs) * -1); padding-inline: 0; scrollbar-color: var(--farbe) transparent; scrollbar-width: thin;
+}
+.rangliste li { height: var(--zeile); padding: 0 var(--space-xs); border-bottom: 1px solid color-mix(in srgb, var(--farbe) 40%, var(--grund)); grid-template-columns: 2.25rem minmax(0, 1fr) auto; font-size: var(--s-grund); }
+/* Platz 1: nur die grosse Ziffer in der Signalfarbe (Orange auf Petrol trägt keine kleine Schrift) */
+.rangliste li:first-child .platz { color: var(--stark); }
+.rangliste li.ich { background: var(--tat); color: var(--tat-schrift); }
+.rangliste li.ich .platz, .rangliste li.ich .n, .rangliste li.ich .pkt { color: var(--tat-schrift); }
+.rangliste .platz { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; font-size: var(--s-mittel); color: var(--farbe); }
+.rangliste .n { font-weight: 700; }
+.rangliste .pkt { color: var(--farbe); font-variant-numeric: tabular-nums; font-weight: 700; }
+.rangliste .beispiel { flex: none; white-space: nowrap; margin-inline-start: var(--space-xs); padding: 0 var(--space-2xs); border: 1.5px solid currentColor; border-radius: 0; color: inherit; font-size: .6875rem; text-transform: uppercase; letter-spacing: .06em; }
+.rangliste .name { display: flex; align-items: center; overflow: visible; min-width: 0; }
+.rangliste .name .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#spiel-lead summary { color: var(--farbe); padding-inline: 0; }
+/* «Nomal spiele» klebt unten rechts, direkt über «Witer», auch wenn die Seite rollt (Vasco 2026-12-01: «muss immer sichtbar sein»). Gleiche Schrift und rechte Kante wie der Fuss, aber nur Kante: «Witer» bleibt die eine gefüllte Tat. */
+.rang__fuss { position: sticky; bottom: 0; z-index: 2; flex: none; margin-top: auto; display: flex; justify-content: flex-end; padding: var(--space-xs) var(--rand) 0; background: var(--grund); }
+.story .bild .rang__fuss .btn.btn--zwei { min-width: 10rem; min-height: 3rem; justify-content: flex-start; padding-inline: var(--space-sm); font-family: var(--font-ui); font-stretch: 100%; font-weight: 800; font-size: 1rem; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+.legende li { color: var(--farbe); }
+
+/* ---------- 8 Schluss (creme) ----------
+   Lesereihenfolge von oben nach unten: «Danke, Name, für dini Aamäldig.» (Titel), das Billett mit einem Gutschein je Person, ein Satz, Kalender (dezent), Zahl der Personen, Nebenaktionen als Textlinks.
+   Eine Hauptaktion: «Wiitersäge» im Fuss. Die Signalfarbe steht nur am Abriss des Billetts. */
+.bild__text--schluss { padding-inline: var(--rand); gap: var(--space-md); }
+.schluss__gilt { margin: 0; }
+.kal { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); width: 100%; padding-block: var(--space-sm); border-top: 1.5px solid var(--farbe); border-bottom: 1.5px solid var(--farbe); }
+.kal__text { margin: 0; font-size: var(--s-grund); }
+.kal__knoepfe { display: flex; gap: var(--space-xs); flex: none; }
+/* Symbol-Knopf mit kleinem Namen darunter: das Zeichen allein sagt nicht, welcher Kalender (Zugänglichkeitsname am Knopf, mindestens 48 px breit und hoch) */
+.story .kal__knopf, .story .bild .kal__knopf:not(.tipp, .btn--mitte) { flex-direction: column; gap: 2px; width: 3.75rem; min-width: 3.75rem; height: 3.5rem; min-height: 3.5rem; padding: var(--space-2xs); text-decoration: none; font-family: var(--font-ui); font-stretch: 100%; }
+.kal__knopf .symbol { width: 1.375rem; height: 1.375rem; stroke-width: 2.25; flex: none; }
+.kal__name { font-size: .6875rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; line-height: 1; }
+.schluss__zahl { margin: 0; font-size: var(--s-klein) !important; }
+.schluss__zahl b { font-weight: 800; font-variant-numeric: tabular-nums; }
+#tafel-hinweis:empty { display: none; }
+.schluss__neben { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs) var(--space-md); width: 100%; margin-top: auto; }
+.schluss__neben .btn { min-height: 2.75rem; }
+
+/* ---------- Bildbetrachter: Tinte, harte Kanten ---------- */
+.lichtkasten { background: var(--k12-tinte); color: var(--k12-creme); --farbe: var(--k12-creme); --grund: var(--k12-tinte); --fokus: var(--k12-akzent); }
+.lichtkasten::backdrop { background: var(--k12-tinte); }
+.lichtkasten .btn--symbol, .lichtkasten .btn--auf-bild { border-radius: 0; background: var(--k12-tinte); color: var(--k12-creme); border: 2px solid var(--k12-creme); box-shadow: none; }
+/* Die Regel im Kern (.lichtkasten .lichtkasten__titel) ist spezifischer; deshalb dialog.lichtkasten davor, sonst bleibt Petrol auf Tinte (1.99:1). */
+dialog.lichtkasten .lichtkasten__fuss, dialog.lichtkasten .lichtkasten__titel, dialog.lichtkasten .lichtkasten__zaehler { color: var(--k12-creme); }
+
+/* ---------- Bewegung ----------
+   1. Blättern wie in einer Präsentation: der neue Bildschirm gleitet kurz von der Seite herein (transform und opacity). Der Farbwechsel des Grunds springt ohne Übergang.
+   2. Start: die Ziffer sinkt ein, Vasco hebt sich davor. 3. Signatur «Druck»: Schrittziffern und das Billett schieben sich von unten an ihren Platz.
+   4. Runde 3: ein falsches Feld rüttelt einmal; die Linien im Spielfeld ziehen langsam.
+   Bei prefers-reduced-motion: nichts davon. */
+@keyframes gleitet-vor { from { transform: translateX(1.5rem); opacity: 0; } }
+@keyframes gleitet-zurueck { from { transform: translateX(-1.5rem); opacity: 0; } }
+@keyframes plakat-druck { from { transform: translateY(18%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes heben { from { transform: translateY(3%) scale(.97); opacity: 0; } }
+@keyframes sinken { from { transform: translateY(-4%); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .bild.gleitet-vor { animation: gleitet-vor 220ms cubic-bezier(.2, .8, .2, 1); }
+  .bild.gleitet-zurueck { animation: gleitet-zurueck 220ms cubic-bezier(.2, .8, .2, 1); }
+  .bild:not([hidden]) .start__foto { animation: heben 520ms cubic-bezier(.2, .7, .2, 1) 120ms both; }
+  .bild:not([hidden]) .riesig { animation: sinken 520ms cubic-bezier(.2, .7, .2, 1) both; }
+  .bild:not([hidden]) .plan__nr { animation: plakat-druck 420ms cubic-bezier(.2, .8, .2, 1) both; }
+  .bild:not([hidden]) .plan__schritt:nth-child(2) .plan__nr { animation-delay: 60ms; }
+  .bild:not([hidden]) .plan__schritt:nth-child(3) .plan__nr { animation-delay: 120ms; }
+  .bild:not([hidden]) .plan__schritt:nth-child(4) .plan__nr { animation-delay: 180ms; }
+  .abriss.reisst { animation: plakat-druck 520ms cubic-bezier(.2, .8, .2, 1) both; }
+  .feld.ruettelt { animation: ruettelt 320ms ease-in-out; }
+  .spielfeld::before { animation: zieht-links 60s linear infinite; will-change: transform; }
+  .spielfeld::after { animation: zieht-rechts 96s linear infinite; will-change: transform; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ballon.weggesprengt, .ballon.boom { transition: none; }
+}
+
+/* ---------- Kleine Höhen (375 x 667, 320 x 568) ---------- */
+@media (max-width: 21rem) {
+  :root[data-mode] { --rand: 1rem; }
+  .story .fuss__knoepfe .btn { white-space: normal; line-height: 1.1; text-align: left; }
+  .fuss__haupt #senden, .fuss__haupt #wiitersaege { max-width: 11.5rem; }
+  .story__fuss .fuss__haupt .btn { min-width: 0 !important; } /* 272 px Fuss: die längste Sprache darf umbrechen, statt über den Rand zu ragen */
+  .fuss__haupt { flex: 0 1 auto; }
+  .fuss__haupt #weiter { width: 9.5rem; } /* 272 px Fuss: «Zrugg», Lücke und «Witer» passen nebeneinander, die rechte Kante stimmt mit «Nomal spiele» überein */
+  .ticket__abriss { min-width: 4.75rem; }
+}
+@container story (max-height: 640px) {
+  .titel--start { font-size: clamp(2.25rem, 1.2rem + 5cqi, 3rem); }
+  .start__unten { padding-top: var(--space-xs); }
+  .plakat__unter { font-size: 1.375rem !important; }
+  .plan__nr { font-size: 3rem; }
+  .plan__schritt { padding-block: var(--space-xs); grid-template-columns: 2rem minmax(0, 1fr); }
+  .intro { gap: var(--space-lg) 0; }
+}
+@container story (max-height: 520px) {
+  .bilderfolge { --folge-h: 9rem; }
+}
+/* Quer am Handy (844 x 390): niedrige Bühne. Start mit Satz links und Bühne rechts, Bisch debi nebeneinander (Titel und Knöpfe links, Tisch rechts in voller Höhe),
+   damit nichts unter dem Fuss verschwindet. */
+@container story (max-height: 440px) {
+  .plakat--start:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .titel--start { grid-column: 1; grid-row: 1; font-size: 2rem; }
+  .start__buehne { grid-column: 2; grid-row: 1 / 4; padding-top: var(--space-2xs); }
+  .start__unten { grid-column: 1; grid-row: 3; border-top-width: 2px; }
+  .plakat__unter { font-size: 1.125rem !important; }
+  .titel { font-size: 1.75rem; }
+  .plakat--abend .fit { --fit-max: 3.5; } /* quer: «De Abig» in voller Breite nähme die halbe Bühne */
+  .bild--text .bild__text { gap: var(--space-sm); padding-top: var(--space-2xs); }
+  .bild--spiel:not([hidden]) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas: "kopf tisch" "nein tisch" "ja tisch" ". tisch"; column-gap: var(--space-md); row-gap: var(--space-sm); padding: var(--space-2xs) var(--rand) var(--space-xs);
+  }
+  .bild--spiel .spiel__feld { display: contents; }
+  .bild--spiel .spiel__kopf { grid-area: kopf; padding: 0; }
+  .bild--spiel .tipp--nein { grid-area: nein; width: 100%; }
+  .bild--spiel .tipp--ja { grid-area: ja; width: 100%; }
+  .bild--spiel .tisch { grid-area: tisch; height: 100%; width: auto; aspect-ratio: 5 / 6; max-height: none; flex: none; }
+  .bild--spiel2 .spiel2__kopf { padding-top: 0; }
+  .bild--spiel2 .titel { font-size: 1.375rem; }
+  .intro { gap: var(--space-xs) 0; padding-block: var(--space-2xs); }
+  .intro .hervor { font-size: 1.375rem; }
+  .intro__preis { font-size: 1.0625rem !important; }
+  .story .btn--mitte { min-height: 3rem; }
+  .hud { padding-block: 0 var(--space-2xs); }
+  .hud .hud__zeit b { font-size: 2.25rem; }
+  .spielfeld { min-height: 7rem; margin-bottom: var(--space-2xs); }
+  .plan__schritt { padding-block: var(--space-2xs); }
+  .plan__nr { font-size: 2.25rem; }
+  .plan__text > .plan__kopf { font-size: 1.25rem; }
+}
+
+
+/* Vasco 2026-12-01: «Bilder brauchen auch keine Beschreibung.» Im Lichtkasten nur das Bild und der Zähler. */
+dialog.lichtkasten .lichtkasten__titel { display: none; }
+/* Vasco 2026-12-02: «Gewinnspiel muss oben draufstehen, man muss verstehen, dass man hier etwas zu gewinnen hat». Die kleine Marke oben heisst «Gwünnspiel», in der Signalfarbe. */
+#t6.spiel__marke { color: var(--stark); }
+/* Vasco 2026-12-02: Absage «in schwarz weiss, dann wirkt es dramatischer». Schwarzweiss, mehr Kontrast, dunkler Rand. */
+.plakat--absage .foto--absage { filter: grayscale(1) contrast(1.2) brightness(.85); }
+.plakat--absage .foto-frei { position: relative; }
+.plakat--absage .foto-frei::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 35%, transparent 45%, rgba(0, 0, 0, .55) 100%); }
+/* Vasco 2026-12-02: «10 Lüüt» und «bringsch» orange. Orange Schrift auf Creme hätte nur Kontrast 2.1, darum orange Markierung mit dunkler Schrift. */
+#t5 .signal { color: var(--k12-tinte); -webkit-text-fill-color: currentColor; background: var(--k12-akzent); padding: 0 .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* Käsekick (Vasco 2026-12-02: «das spacing ist hier komisch»): die Fotos wachsen mit der Höhe, der Rest verteilt sich gleichmässig über die ganze Seite statt unten ein leeres Loch zu lassen. */
+.plakat--kaese .bilderfolge { --folge-h: clamp(9rem, 36cqh, 20rem); }
+.plakat--kaese .bild__text { min-height: 100%; align-content: space-between; box-sizing: border-box; }

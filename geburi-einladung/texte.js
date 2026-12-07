@@ -1,4 +1,4 @@
-/* Gemeinsamer Textsatz K7 bis K11 (A-291.9 bis A-291.13), abgeleitet von k5v4: alle Texte der Seite, je Sprache (gsw = Schweizerdeutsch, Standard; en = Englisch; pt = europäisches Portugiesisch).
+/* Textsatz K12, Runde 3 (A-291.16, Vasco 2026-12-01), abgeleitet vom gemeinsamen Textsatz K7 bis K11: alle Texte der Seite, je Sprache (gsw = Schweizerdeutsch, Standard; en = Englisch; pt = europäisches Portugiesisch).
    Aufbau: k(schluessel, gsw, en, pt). Ein Schlüssel mit «@attribut» ist der Wert eines Attributs (alt, aria-label, placeholder),
    sonst der Text des Elements mit data-t="schluessel". {name} und ähnliche Platzhalter füllt spiel.js.
    Die Sprache steht in der Adresse (?lang=en|pt) und im Speicher des Browsers. Ohne Angabe gilt Schweizerdeutsch. */
@@ -15,33 +15,60 @@
   /* ---------- Seite, Kopf, Fuss ---------- */
   k('titel', `De Vasco wird 35`, `Vasco turns 35`, `O Vasco faz 35 anos`);
   k('beschreibung', `Ich fiire am 29. Januar 2027 min 35. Geburtstag. Chumm doch verbi.`, `I'm celebrating my 35th birthday on 29 January 2027. Come along.`, `Festejo os meus 35 anos a 29 de janeiro de 2027. Aparece.`);
-  k('ballone', `Ballön platzt:`, `Balloons popped:`, `Balões rebentados:`);
   k('zurueck', `Zrugg`, `Back`, `Voltar`);
   k('weiter', `Witer`, `Next`, `Seguinte`);
+  k('kopf.datum', `29. Januar`, `29 January`, `29 de janeiro`);
   k('qr.text', `Mach d'Siite uf em Handy uf.`, `Open this page on your phone.`, `Abre a página no telemóvel.`);
   k('qr.bild@aria-label', `QR-Code mit der Adresse dieser Seite`, `QR code with the address of this page`, `Código QR com o endereço desta página`);
 
   /* ---------- 1 Start ---------- */
-  k('umschlag.fuer', `Für dich`, `For you`, `Para ti`);
-  k('umschlag.fuer.name', `Für {name}`, `For {name}`, `Para {name}`);
-  k('umschlag.tipp', `Tipp zum Uufmache`, `Tap to open`, `Toca para abrir`);
-  k('umschlag.oeffnen', `Umschlag uufmache`, `Open the envelope`, `Abrir o envelope`);
   k('start.l1', `*Vasco* wird *35*.`, `*Vasco* turns *35*.`, `O *Vasco* faz *35*.`);
-  k('start.l2', `*Iiladig* zur Geburtstagsfiir am 29. Januar`, `*Invitation* to the party on 29 January`, `*Convite* para a festa a 29 de janeiro`);
-  k('start.foto@alt', `Vasco lacht in d'Kamera, mit Sunnebrille und emene bunte Fächer vor ere schwarze Wand voller Herze.`, `Vasco laughs at the camera, wearing sunglasses and holding a colourful fan in front of a black wall full of hearts.`, `O Vasco a rir para a câmara, de óculos de sol e com um leque colorido, à frente de uma parede preta cheia de corações.`);
+  k('start.l2', `*Iiladig* zur Geburtstagsfiir
+am 29. Januar in Züri`, `*Invitation* to the party
+on 29 January in Zurich`, `*Convite* para a festa
+a 29 de janeiro em Zurique`); /* «in Züri» Vasco 2026-12-02 */ /* fester Umbruch (Runde 11); white-space: pre-line in plakat.css */
+  k('start.foto@alt', `Vasco lacht in d'Kamera, mit Sunnebrille und emene bunte Fächer i de Hand.`, `Vasco laughs at the camera, wearing sunglasses and holding a colourful fan.`, `O Vasco a rir para a câmara, de óculos de sol e com um leque colorido na mão.`);
   k('von', `{name} het dir d'Iiladig witergleitet.`, `{name} passed this invitation on to you.`, `{name} passou-te este convite.`);
   k('sprache.legende', `Sprach`, `Language`, `Língua`);
 
-  /* ---------- 5 Teilnahme: eigener Name ---------- */
-  k('teil.titel', `Chunnsch allei oder bringsch no 10 Lüüt mit?`, `Coming alone, or bringing 10 people?`, `Vens só ou trazes mais 10 pessoas?`);
-  k('teil.gesperrt', `Dini Zuesag isch gschickt.`, `Your reply has been sent.`, `A tua resposta já foi enviada.`);
+  /* ---------- 3 De Abig (Runde 3, Vasco 2026-12-01): drei Schritte. Ankommen mit Adresse und Google Maps, das Käsekick-Turnier, Kommen und Gehen (ersetzt das kalte «Gang, wänn's dir passt») ---------- */
+  k('abend.titel', `De Abig`, `The evening`, `A noite`);
+  k('abend.k1', `Ab *19:30* iitreffe`, `Arrive from *19:30*`, `Chegada a partir das *19:30*`);
+  k('abend.t1', `Landenbergstrasse 10, 8037 Zürich`, `Landenbergstrasse 10, 8037 Zürich`, `Landenbergstrasse 10, 8037 Zurique`);
+  k('abend.k2', `Käsekick-Turnier`, `Käsekick tournament`, `Torneio Käsekick`);
+  k('abend.t2', `Plauschturnier bis ca. *23:30*. Kei Partner nötig, er wird *zueglost*.`, `Fun tournament until about *23:30*. No partner needed, one is *drawn* for you.`, `Torneio amigável até cerca das *23:30*. Não precisas de parceiro, é *sorteado*.`);
+  k('abend.k4', `Ässe und Trinke`, `Food and drinks`, `Comer e beber`);
+  k('abend.t4', `De ganz Abig git's *Walliser Raclette*, *Glüehwii* und anderi Getränk a de Clubbar.`, `All evening there's *Valais raclette*, *mulled wine* and other drinks at the club bar.`, `Durante toda a noite há *raclette do Valais*, *vinho quente* e outras bebidas no bar do clube.`);
+  k('abend.k3', `Chumm und gang, wie's dir passt.`, `Come and go as you like.`, `Chega e sai como te der jeito.`);
+  k('abend.t3', `Bus und Zug fahred au spat no.`, `Buses and trains still run late.`, `Há autocarros e comboios até tarde.`);
+  k('abend.maps@aria-label', `Adresse uf Google Maps öffne, neus Fänschter`, `Open the address on Google Maps, new window`, `Abrir a morada no Google Maps, nova janela`);
+
+  /* ---------- 6 Teilnahme: eigener Name ---------- */
+  k('teil.titel', `Chunnsch allei oder *bringsch* no *10 Lüüt* mit?`, `Coming alone, or bringing *10 people*?`, `Vens só ou trazes mais *10 pessoas*?`);
   k('teil.gesendet', `Dini Zuesag isch gschickt. Name und Lüüt chasch no ändere.`, `Your reply has been sent. You can still change name and guests.`, `A tua resposta já foi enviada. Ainda podes alterar o nome e os convidados.`);
   k('name.vorname', `Din Vorname`, `Your first name`, `O teu nome próprio`);
-  k('name.fehlt', `Ohni Vorname weiss ich nöd, wer da spielt.`, `Without a first name I won't know who's playing.`, `Sem nome próprio não sei quem está a jogar.`);
+  k('name.fehlt', `Gib din Vorname ii.`, `Enter your first name.`, `Indica o teu nome próprio.`);
+  k('name.vergeben', `De Name git's scho. Schriib no din Nachname oder es Initial dezue, zum Bispiil Sara M.`, `This name is already taken. Add your surname or an initial, for example Sara M.`, `Este nome já existe. Junta o teu apelido ou uma inicial, por exemplo Sara M.`); /* Vasco 2026-12-02 */
   k('name.lang', `Din Name dörf höchstens {max} Zeiche ha.`, `Your name can have {max} characters at most.`, `O teu nome pode ter no máximo {max} carateres.`);
+  k('email.label', `Dini E-Mail`, `Your email`, `O teu e-mail`);
+  k('email.bekannt', `Dini E-Mail han ich scho. Füll s'Fäld nume us, wänn du sie ändere wotsch.`, `I already have your email. Only fill this in if you want to change it.`, `Já tenho o teu e-mail. Preenche só se o quiseres mudar.`);
+  k('email.fehlt', `Gib dini E-Mail-Adrässe ii.`, `Enter your email address.`, `Indica o teu e-mail.`);
+  k('email.falsch', `Die E-Mail-Adrässe isch nöd komplett. Es Bispiil: erika@example.com`, `This email address isn't complete. Example: erika@example.com`, `Este e-mail não está completo. Exemplo: erika@example.com`);
+  k('email.lang', `D'E-Mail-Adrässe dörf höchstens {max} Zeiche ha.`, `The email address can have {max} characters at most.`, `O e-mail pode ter no máximo {max} carateres.`);
+  /* Mitglied TFCZ (Vasco 2026-12-02): einmal je Zusage, gilt für die ganze Gruppe */
+  k('mitglied.label', `Ich bi Mitglied im TFCZ`, `I'm a TFCZ member`, `Sou sócio do TFCZ`);
+  k('ticket.datum', `29. Januar 2027`, `29 January 2027`, `29 de janeiro de 2027`);
+  k('ticket.ort', `Käsekick, Landenbergstrasse 10`, `Käsekick, Landenbergstrasse 10`, `Käsekick, Landenbergstrasse 10`);
+  k('ticket.eine', `Person`, `person`, `pessoa`);
+  k('ticket.viele', `Persone`, `people`, `pessoas`);
 
-  /* ---------- 3 Käsekick ---------- */
-  k('kaese.titel', `Vom *Käsekick* im TFCZ han ich dir sicher scho verzellt.`, `I'm sure I told you about the *Käsekick* at the TFCZ.`, `Com certeza já te falei do *Käsekick* no TFCZ.`);
+  /* ---------- 2 Käsekick (Runde 3: Titel in zwei Zeilen über die volle Breite; kein Satz zum Geld und kein Wort zum Minispiel; «Meh Infos» mit Raclette und Glühwein) ---------- */
+  k('kaese.t1', `Ich fiire min Geburtstag`, `I'm celebrating my birthday`, `Festejo o meu aniversário`);
+  k('kaese.t2', `am *Käsekick*.`, `at the *Käsekick*.`, `no *Käsekick*.`);
+  k('kaese.h1', `Das isch es öffentlichs`, `It's a public fun`, `É um torneio de diversão`);
+  k('kaese.h2', `Plauschturnier im`, `tournament at the`, `público no`);
+  k('kaese.tfcz', `TFCZ`, `TFCZ`, `TFCZ`);
+  k('kaese.tfcz@aria-label', `TFCZ, Website öffnet in neuem Tab`, `TFCZ, website opens in a new tab`, `TFCZ, o site abre num novo separador`);
   k('kaese.bahn@aria-label', `Bildstrecke, 10 Bilder vom Käsekick, vom Clublokal und vom Vasco, läuft vo elei witer`, `Picture strip, 10 photos of the Käsekick, the club and Vasco, keeps scrolling by itself`, `Faixa de imagens, 10 fotos do Käsekick, do clube e do Vasco, avança sozinha`);
   k('kaese.b1@alt', `Sächs Lüt vom TFCZ in blaue Trikots stönd nebenenand, de Vasco i de Mitti, alli mit emene Medaillebändel um de Hals und lached.`, `Six TFCZ members in blue jerseys stand side by side, Vasco in the middle. All wear medals and smile.`, `Seis membros do TFCZ de camisola azul lado a lado, o Vasco ao meio, todos com medalhas ao pescoço e a sorrir.`);
   k('kaese.b2@alt', `Mit emene Messer wird gschmolzene Raclette-Chäs uf Härdöpfel abgschabt, derzue Cornichons und Zwiible.`, `Melted raclette cheese is scraped with a knife onto potatoes, served with gherkins and pickled onions.`, `Queijo raclette derretido a ser raspado com uma faca para cima de batatas, com pepinos e cebolinhas em conserva.`);
@@ -53,30 +80,17 @@
   k('kaese.b8@alt', `De Vasco lächlet i d'Kamera und staht hinter emene chline Kickertisch «Gigi Riva» am Flughafe, nebedra en Koffer.`, `Vasco smiles at the camera behind a small «Gigi Riva» foosball table at an airport, a suitcase beside him.`, `O Vasco sorri para a câmara atrás de uma pequena mesa de matraquilhos «Gigi Riva» num aeroporto, com uma mala ao lado.`);
   k('kaese.b9@alt', `De Vasco im blaue TFCZ-Trikot spielt konzentriert a emene Kickertisch mit de Nummere 12 i ere Halle.`, `Vasco in a blue TFCZ jersey plays focused at foosball table number 12 in a sports hall.`, `O Vasco de camisola azul do TFCZ joga concentrado na mesa de matraquilhos número 12, num pavilhão.`);
   k('kaese.b10@alt', `De Vasco lacht im wiisse Shirt und stützt sich uf de Kickertisch.`, `Vasco laughs in a white shirt, leaning on the foosball table.`, `O Vasco ri, de t-shirt branca, apoiado na mesa de matraquilhos.`);
-  k('kaese.p1@aria-label', `Bild 1`, `Photo 1`, `Foto 1`);
-  k('kaese.p2@aria-label', `Bild 2`, `Photo 2`, `Foto 2`);
-  k('kaese.p3@aria-label', `Bild 3`, `Photo 3`, `Foto 3`);
-  k('kaese.p4@aria-label', `Bild 4`, `Photo 4`, `Foto 4`);
-  k('kaese.p5@aria-label', `Bild 5`, `Photo 5`, `Foto 5`);
-  k('kaese.p6@aria-label', `Bild 6`, `Photo 6`, `Foto 6`);
-  k('kaese.p7@aria-label', `Bild 7`, `Photo 7`, `Foto 7`);
-  k('kaese.p8@aria-label', `Bild 8`, `Photo 8`, `Foto 8`);
-  k('kaese.p9@aria-label', `Bild 9`, `Photo 9`, `Foto 9`);
-  k('kaese.p10@aria-label', `Bild 10`, `Photo 10`, `Foto 10`);
+  k('kaese.b11@alt', `D'Halle vom TFCZ mit vielne Töggelikäschte i Reih und Glied.`, `The TFCZ hall with rows of foosball tables.`, `O pavilhão do TFCZ com filas de mesas de matraquilhos.`);
   k('kasten.label', `Bildstrecke, gross`, `Photo strip, large`, `Faixa de imagens, em grande`);
   k('kasten.zu', `Schliesse`, `Close`, `Fechar`);
   k('kasten.zaehler', `{i} vo {n}`, `{i} of {n}`, `{i} de {n}`);
   k('kaese.vor@aria-label', `Vorheriges Bild`, `Previous photo`, `Foto anterior`);
   k('kaese.nach@aria-label', `Nächstes Bild`, `Next photo`, `Foto seguinte`);
-  k('kaese.punkte@aria-label', `Bild wählen`, `Choose a photo`, `Escolher uma foto`);
-  k('kaese.hervor', `Zuefällig isch es *am gliiche Tag* wie min Geburtstag.`, `By chance, it's *on the same day* as my birthday.`, `Por acaso, é *no mesmo dia* do meu aniversário.`);
   k('kaese.summary', `Meh Infos`, `More info`, `Mais informação`);
-  k('kaese.l1', `Plauschturnier für Aafänger und Amateur. Alli sind willkomme.`, `A fun tournament for beginners and amateurs. Everyone is welcome.`, `Torneio de diversão para principiantes e amadores. Todos são bem-vindos.`);
-  k('kaese.l2', `*5 Franke* mit Walliser *Raclette*.`, `*CHF 5*, with Valais *raclette*.`, `*CHF 5*, com *raclette* do Valais.`);
-  k('kaese.l3', `*Getränk* git's au.`, `There are *drinks* too.`, `Também há *bebidas*.`);
-  k('kaese.l4', `*Chumm und gang, wänn's dir passt.*`, `*Come and go whenever it suits you.*`, `*Chega e sai quando te der jeito.*`);
-  k('kaese.l5', `Din Partner wird dir immer zueglost.`, `Your partner is always drawn for you.`, `O teu parceiro é sempre sorteado.`);
-  k('kaese.l6', `Allei cho gaht. Alli mitbringe au.`, `Come alone, or bring everyone.`, `Vem sozinho ou traz toda a gente.`);
+  k('kaese.l1', `Es git *Raclette* und *Glüehwii*.`, `There's *raclette* and *mulled wine*.`, `Há *raclette* e *vinho quente*.`);
+  k('kaese.l2', `Es Plausch-Töggeliturnier, würkli für de Spass. Profis sind nöd erwünscht.`, `A fun foosball tournament, truly just for fun. Pros aren't wanted.`, `Um torneio de matraquilhos a brincar, mesmo só por diversão. Profissionais não são desejados.`);
+  k('kaese.l3', `Mir erwarted 50 bis 60 Lüüt insgesamt.`, `We expect 50 to 60 people in total.`, `Esperamos 50 a 60 pessoas no total.`);
+  k('kaese.l4', `Es isch en öffentliche Alass. Es chömed au Lüüt, wo nöd im Club sind.`, `It's a public event. People from outside the club come too.`, `É um evento público. Também vem gente de fora do clube.`);
 
   /* ---------- 4 Kicker ---------- */
   k('zusage.titel', `Bisch debi?`, `Are you in?`, `Vens?`);
@@ -89,47 +103,38 @@
   k('nein.s1', `Ghalte! Probier's nomal.`, `Saved! Try again.`, `Defendido! Tenta outra vez.`);
   k('nein.s2', `Nöd bi mir. Do chunnt nume Chäs dure.`, `Not on my watch. Only cheese gets through here.`, `Comigo não. Aqui só passa queijo.`);
   k('nein.s3', `Hahaha, das isch no härzig gsi.`, `Hahaha, that was cute.`, `Hahaha, que querido.`);
-  k('nein.s4', `Mini Grosi schiesst herter.`, `My grandma shoots harder.`, `A minha avó remata com mais força.`);
+  k('nein.s4', `Mis Grosi schiesst herter.`, `My grandma shoots harder.`, `A minha avó remata com mais força.`);
   k('nein.s5', `Ich cha nümme. Du dörfsch absäge.`, `I can't go on. You may say no.`, `Já não consigo. Podes dizer que não.`);
 
   /* ---------- Absage ---------- */
   k('absage.ueber', `Abpfiff`, `Full time`, `Apito final`);
-  k('absage.titel', `Schad, ich bi truurig.`, `Oh no, I'm really sad.`, `Que pena, fico triste.`);
+  k('absage.titel', `Schad. Ich bi am Bode.`, `Ouch. I'm devastated.`, `Que pena. Estou de rastos.`);
   k('absage.foto@alt', `Vasco neigt de Chopf und luegt truurig, mit emene schwarze Plüschvogel um de Hals.`, `Vasco tilts his head and looks sad, with a black plush bird around his neck.`, `O Vasco inclina a cabeça e olha triste, com um pássaro de peluche preto ao pescoço.`);
-  k('absage.lead', `Ich hät dich so gern debi gha.`, `I wish you were there.`, `Queria que estivesses lá.`);
+  k('absage.lead', `Ich hät dich so gern debi gha. Schriib din Name ane, dänn weiss ich, wer mich im Stich laht.`, `I really wanted you there. Leave your name so I know who's abandoning me.`, `Queria mesmo que estivesses lá. Deixa o teu nome para eu saber quem me abandona.`);
   k('absage.knopf', `Ich han mer's anders überleit`, `I've changed my mind`, `Mudei de ideias`);
+  /* Absage ohne vorherige Zusage: Vorname Pflicht (Vasco 2026-12-02), ohne E-Mail. «freiwillig» brauchen noch E-Mail und Begleiter. */
+  k('feld.freiwillig', `freiwillig`, `optional`, `opcional`);
+  k('absage.senden', `Absag abschicke`, `Send my reply`, `Enviar resposta`);
+  k('absage.danke', `Danke, {name}. Ich weiss Bscheid.`, `Thanks, {name}. Good to know.`, `Obrigado, {name}. Fico a saber.`);
 
-  /* ---------- 5 Wo und wann ---------- */
-  k('wo.ueber', `Fritig, 29.01.2027`, `Friday, 29.01.2027`, `Sexta-feira, 29.01.2027`);
-  k('wo.titel', `Chumm wänn d'chasch`, `Come when you can`, `Vem quando puderes`);
-  k('wo.titel2', `und mit wem d'wotsch`, `and bring who you like`, `e com quem quiseres`);
-  k('wo.ende', `Und gang wänn's dir passt.`, `Go whenever you like.`, `E vai quando te der jeito.`);
-  k('wo.uhr@aria-label', `Es Zifferblatt. De Zeiger staht uf 19:30 Uhr.`, `A clock face. The hands show 19:30.`, `Um mostrador de relógio. Os ponteiros marcam as 19:30.`);
+  /* ---------- Zeit und Adresse (Billett, De Abig); «Wo und wann» entfällt in Runde 2 ---------- */
   k('wo.uhr1', `Ab 19:30`, `From 19:30`, `A partir das 19:30`);
-  k('wo.uhr2', `Um 21:30 Uhr isch Aamäldeschluss fürs Turnier.`, `Registration for the tournament closes at 21:30.`, `As inscrições para o torneio fecham às 21:30.`);
-  k('wo.zug@aria-label', `Es Züügli fahrt is Bahnhöfli Wipkingen ii. Am vordere Fenschter luegt de Vasco als Lokführer use.`, `A little train rolls into Wipkingen station. Vasco looks out of the front window as the driver.`, `Um comboiozinho entra na estação de Wipkingen. Na janela da frente, o Vasco espreita como maquinista.`);
-  k('wo.zug1', `Vor Mitternacht isch meischtens Schluss`, `Usually over before midnight`, `Costuma acabar antes da meia-noite`);
-  k('wo.park1', `Parkiere`, `Parking`, `Estacionamento`);
-  k('wo.park2', `Kei Parkplatz. Blaui Zone und Parkhüüser i de Nöchi.`, `No parking of our own. Blue zone and car parks nearby.`, `Sem estacionamento próprio. Zona azul e parques perto.`);
-  k('wo.karte@aria-label', `Chli Charte. Vom Bahnhof Wipkingen gahsch zwei Minute zu Fuess zum TFCZ-Clublokal a de Landenbergstrasse.`, `A small map. From Wipkingen station it's a two-minute walk to the TFCZ club on Landenbergstrasse.`, `Um mapa pequeno. Da estação de Wipkingen são dois minutos a pé até ao clube do TFCZ, na Landenbergstrasse.`);
-  k('wo.bhf', `Bhf Wipkingen`, `Wipkingen stn.`, `Est. Wipkingen`);
-  k('wo.min', `2 Min. zu Fuess`, `2 min. on foot`, `2 min. a pé`);
-  k('wo.adr1', `Adresse`, `Address`, `Morada`);
-  k('wo.adr2', `Landenbergstrasse 10, 8037 Zürich`, `Landenbergstrasse 10, 8037 Zürich`, `Landenbergstrasse 10, 8037 Zurique`);
-  k('wo.adr3', `2 Minute vom Bahnhof Wipkinge`, `2 minutes from Wipkingen station`, `A 2 minutos da estação de Wipkingen`);
 
   /* ---------- 5 Teilnahme: Begleitung ---------- */
   k('beg.mehr', `+ no öpper`, `+ add someone`, `+ mais alguém`);
-  k('beg.vorname@placeholder', `Vorname`, `First name`, `Nome próprio`);
   k('beg.feld', `Vorname vo Begleitig {n}`, `First name of guest {n}`, `Nome próprio do acompanhante {n}`);
   k('beg.weg', `Begleitig {n} wägnäh`, `Remove guest {n}`, `Remover acompanhante {n}`);
   k('beg.weg1@aria-label', `Wägnäh`, `Remove`, `Remover`);
   k('beg.pipe', `Im Vorname isch kei «|» erlaubt.`, `A «|» isn't allowed in a first name.`, `Não é permitido «|» no nome próprio.`);
 
   /* ---------- 7 Spiel ---------- */
-  k('spiel.titel', `Ballon-Platze`, `Balloon Pop`, `Rebenta Balões`);
-  k('spiel.intro1', `Chlises Minispiel mit eme Priis.`, `A mini-game with a prize.`, `Um minijogo com prémio.`);
-  k('spiel.intro2', `Platz so vill Ballön wie d'chasch.`, `Pop as many balloons as you can.`, `Rebenta quantos balões puderes.`);
+  k('spiel.titel', `Gwünnspiel`, `Prize game`, `Jogo com prémio`);
+  k('spiel.intro1', `Platz so vill Ballön wie d'chasch.`, `Pop as many balloons as you can.`, `Rebenta quantos balões conseguires.`);
+  k('spiel.intro2', `Wer *Erschte* wird, dem zahl ich de *ganz Abig*.`, `Whoever *wins* gets the *whole evening* on me.`, `Quem *ganhar* tem a *noite toda* paga por mim.`);
+  /* Frist des Preises (Vasco 2026-12-01): Runden bis 28. Januar 2027, 23:59. Danach zählt die Rangliste keine neue Runde mehr, das Spiel bleibt spielbar. */
+  k('frist.gilt', `Gilt für Rundine bis am 28. Januar 2027, 23:59.`, `Counts for rounds until 28 January 2027, 23:59.`, `Vale para rondas até 28 de janeiro de 2027, 23:59.`);
+  k('frist.vorbei', `D'Rangliste isch sit em 28. Januar 2027, 23:59 zue. Spiele chasch wiiterhin, neui Rundine zelled nümme.`, `The leaderboard closed on 28 January 2027 at 23:59. You can still play, new rounds no longer count.`, `A classificação fechou a 28 de janeiro de 2027 às 23:59. Podes continuar a jogar, as novas rondas já não contam.`);
+  k('spiel.abgmacht', `Abgmacht`, `Deal`, `Combinado`);
   k('spiel.ueberspringen', `Überspringe`, `Skip`, `Saltar`);
   k('hud.zeit', `Zit`, `Time`, `Tempo`);
   k('hud.tempo', `Tempo`, `Speed`, `Velocidade`);
@@ -137,18 +142,15 @@
   k('spiel.feld@aria-label', `Spielfeld. Mit Enter oder Leertaste platzt de nöchscht Ballon.`, `Playing field. Press Enter or Space to pop the next balloon.`, `Campo de jogo. Com Enter ou Espaço rebentas o balão seguinte.`);
   k('spiel.schneller', `Schnäller!`, `Faster!`, `Mais depressa!`);
   k('spiel.bonus', `Bonus`, `bonus`, `bónus`);
-  k('erg.titel', `Rundi verbi`, `Round over`, `Fim da ronda`);
-  k('erg.titelMax', `Alles platzt!`, `Everything pops!`, `Tudo rebenta!`);
+  k('erg.satz', `Du häsch {n} Punkt gholt.`, `You scored {n} points.`, `Fizeste {n} pontos.`);
   k('erg.punkt', `Punkt`, `points`, `pontos`);
-  k('erg.max', `Maximum. Meh als {max} Punkt git's nöd.`, `Maximum. There are no more than {max} points.`, `Máximo. Não há mais de {max} pontos.`);
-  k('erg.null', `Null Punkt. Probier's nomal.`, `Zero points. Try again.`, `Zero pontos. Tenta outra vez.`);
-  k('erg.stark', `Starki Rundi.`, `Great round.`, `Grande ronda.`);
-  k('erg.gut', `Ganz guet.`, `Pretty good.`, `Nada mal.`);
   k('erg.nichtGespeichert', `Die Punkt sind nöd gspeicheret: {fehler}`, `The points were not saved: {fehler}`, `Os pontos não foram guardados: {fehler}`);
   k('erg.abbruch', `Die Punkt vo dä abbroche Rundi sind nöd gspeicheret: {fehler}`, `The points of the interrupted round were not saved: {fehler}`, `Os pontos da ronda interrompida não foram guardados: {fehler}`);
   k('erg.nochmal', `Nomal spiele`, `Play again`, `Jogar outra vez`);
   k('rang.titel', `Rangliste`, `Leaderboard`, `Classificação`);
   k('rang.leer', `No kei Rundi gspillt. Sei de Erscht.`, `No round played yet. Be the first.`, `Ainda ninguém jogou. Sê o primeiro.`);
+  /* Vasco 2026-12-02: wer mit der eigenen Runde zuoberst steht, kriegt den Preis angekündigt (gilt erst, wenn es am 28. Januar so bleibt) */
+  k('rang.erster', `*Platz 1!* Gratuliere, du bisch Erschte. Bliibsch det bis am 28. Januar um 23:59, zahl ich dir de *ganz Abig*. Jetzt heisst's: verteidige. Überholt dich öpper, schick ich dir es Mail.`, `*Number 1!* Congrats, you're in first place. Stay there until 28 January at 23:59 and the *whole evening* is on me. Now defend it. If someone overtakes you, I'll send you an email.`, `*Número 1!* Parabéns, estás em primeiro. Se ficares aí até 28 de janeiro às 23:59, pago-te a *noite toda*. Agora defende o lugar. Se alguém te ultrapassar, mando-te um e-mail.`);
   k('rang.hinweis', `Jede Name stoht höchstens 3 Mal.`, `Each name appears at most 3 times.`, `Cada nome aparece no máximo 3 vezes.`);
   k('rang.du', `(du)`, `(you)`, `(tu)`);
   k('rang.liste@aria-label', `Rangliste`, `Leaderboard`, `Classificação`);
@@ -156,29 +158,30 @@
   k('regeln.summary', `So gaht's und was dä Priis isch`, `How it works and what the prize is`, `Como funciona e qual é o prémio`);
   k('regeln.text', `{sek} Sekunde Ballön platze, alli {stufe} Sekunde schnäller. Jedi Farb git anderi Punkt, mi Chopf en Bonus. De Töggeliball (−5) sprengt d'Ballön i sinere Nöchi, de chli Ball (−1) ziet en Punkt ab.`, `Pop balloons for {sek} seconds, faster every {stufe} seconds. Each colour scores differently, my head gives a bonus. The foosball bomb (−5) wipes out nearby balloons, the small ball (−1) costs a point.`, `{sek} segundos a rebentar balões, cada {stufe} segundos mais depressa. Cada cor vale pontos diferentes, a minha cabeça dá bónus. A bola de matraquilhos (−5) faz explodir os balões ao lado, a pequena (−1) tira um ponto.`);
   k('regeln.legende@aria-label', `Punkt je Farb`, `Points per colour`, `Pontos por cor`);
-  k('regeln.preis', `Dä Erscht uf de Rangliste überchunnt vor Ort en Priis vo mir. Vorname und Punkt sind öffentlich.`, `Whoever is first on the leaderboard gets a prize from me on the night. First names and points are public.`, `Quem ficar em primeiro na classificação recebe um prémio meu na noite. Os nomes próprios e os pontos são públicos.`);
+  k('regeln.preis', `Wer bis am 28. Januar 2027 um 23:59 Erschte uf de Rangliste isch, dem zahl ich de ganz Abig. Vorname und Punkt sind öffentlich.`, `Whoever is first on the leaderboard by 28 January 2027 at 23:59 gets the whole evening on me. First names and points are public.`, `Quem estiver em primeiro na classificação até 28 de janeiro de 2027 às 23:59 tem a noite toda paga por mim. Os nomes próprios e os pontos são públicos.`);
 
   /* ---------- 8 Schluss ---------- */
-  k('schluss.titel', `Zuesag abschicke`, `Send your reply`, `Enviar a resposta`);
-  k('schluss.liste@aria-label', `Wer mitchunnt`, `Who is coming`, `Quem vem`);
-  k('schluss.niemand', `Bisch sicher, dass du niemer mitnäh wotsch?`, `Are you sure you don't want to bring anyone?`, `Tens a certeza de que não queres levar ninguém?`);
-  k('schluss.dazu', `Person hinzuefüege`, `Add a person`, `Adicionar pessoa`);
-  k('schluss.du', `du`, `you`, `tu`);
+  k('schluss.merci0', `Danke für dini Aamäldig.`, `Thanks for signing up.`, `Obrigado pela inscrição.`);
   k('schluss.senden', `Zuesag abschicke`, `Send reply`, `Enviar resposta`);
-  k('schluss.titel2', `Mir gsehnd üs am 29. Januar.`, `See you on 29 January.`, `Vemo-nos a 29 de janeiro.`);
-  k('schluss.merci', `Merci, {name}!`, `Thanks, {name}!`, `Obrigado, {name}!`);
-  k('schluss.ics', `Im Apple-Kalender iitrage`, `Add to Apple Calendar`, `Pôr no Calendário Apple`);
-  k('schluss.google', `Im Google-Kalender iitrage`, `Add to Google Calendar`, `Pôr no Google Agenda`);
-  k('tafel.titel', `So vill Aamäldige sind bestätigt`, `Confirmed registrations`, `Inscrições confirmadas`);
-  k('tafel.eine', `Person`, `person`, `pessoa`);
-  k('tafel.viele', `Lüüt`, `people`, `pessoas`);
-    k('schluss.nochmal', `Nomal spiele`, `Play again`, `Jogar outra vez`);
+  k('schluss.merci', `Danke, {name}, für dini Aamäldig.`, `Thanks for signing up, {name}.`, `Obrigado pela inscrição, {name}.`);
+  k('schluss.gilt', `Mir gsehnd üs am 29. Januar ab 19:30.`, `See you on 29 January from 19:30.`, `Vemo-nos a 29 de janeiro, a partir das 19:30.`);
+  /* Billett: je Person ein Gutschein (Vasco 2026-12-01) */
+  k('schein.fuer', `Guetschii für {name}`, `Voucher for {name}`, `Vale para {name}`);
+  k('schein.was', `1 Raclette und 1 Glüehwii`, `1 raclette and 1 mulled wine`, `1 raclette e 1 vinho quente`);
+  k('schein.liste@aria-label', `Guetschii, eine pro Person`, `Vouchers, one per person`, `Vales, um por pessoa`);
+  k('schluss.kal', `Trag's i din Kaländer ii.`, `Add it to your calendar.`, `Põe na tua agenda.`);
+  k('schluss.ics@aria-label', `Kaländer-Datei abelade, für Apple und anderi`, `Download the calendar file, for Apple and others`, `Descarregar o ficheiro de calendário, para Apple e outros`);
+  k('schluss.google@aria-label', `Im Google-Kaländer iitrage, gaht i neuem Fänschter uf`, `Add to Google Calendar, opens in a new window`, `Pôr no Google Agenda, abre numa nova janela`);
+  k('schluss.aendern', `Zuesag ändere`, `Change my reply`, `Alterar a resposta`);
+  k('tafel.eine', `Person isch bis jetzt aagmäldet.`, `person has signed up so far.`, `pessoa inscrita até agora.`);
+  k('tafel.viele', `Lüüt sind bis jetzt aagmäldet.`, `people have signed up so far.`, `pessoas inscritas até agora.`);
+  k('schluss.nochmal', `Nomal spiele`, `Play again`, `Jogar outra vez`);
   k('schluss.teilen', `Wiitersäge`, `Spread the word`, `Passar a palavra`);
 
   /* ---------- Fehlermeldungen der Datenbank (kommen hochdeutsch) ---------- */
   k('fe.schnell', `Z'schnäll gange. Wart churz und probier's nomal.`, `Too fast. Wait a moment and try again.`, `Demasiado depressa. Espera um pouco e tenta outra vez.`);
   k('fe.runden', `Für dä Name sind scho gnueg Rundine gspeicheret.`, `Enough rounds are saved for this name.`, `Já há rondas suficientes para este nome.`);
-  k('fe.eingabe', `D'Iigab stimmt nöd. Prüef Name und Begleitig.`, `The entry isn't valid. Check name and guests.`, `A entrada não é válida. Verifica o nome e os acompanhantes.`);
+  k('fe.eingabe', `D'Iigab stimmt nöd. Prüef Name, E-Mail und Begleitig.`, `The entry isn't valid. Check name, email and guests.`, `A entrada não é válida. Verifica o nome, o e-mail e os acompanhantes.`);
   k('fe.verbindung', `Kei Verbindig. Probier's nomal.`, `No connection. Try again.`, `Sem ligação. Tenta outra vez.`);
   k('fe.zuoft', `Du hesch d'Zuesag scho z'oft gänderet.`, `You've changed your reply too many times.`, `Já alteraste a resposta demasiadas vezes.`);
   k('fe.geraet', `Dis Gerät chan nöd erkänt werde. Lad d'Site nomal.`, `This device wasn't recognised. Reload the page.`, `Não foi possível reconhecer este dispositivo. Recarrega a página.`);
@@ -187,7 +190,7 @@
 
   /* ---------- Kalender (.ics, Google), WhatsApp ---------- */
   k('ics.titel', `De Vasco fiirt: Käsekick im TFCZ`, `Vasco's birthday: Käsekick at the TFCZ`, `Festa do Vasco: Käsekick no TFCZ`);
-  k('ics.text', `Käsekick, s'Plauschturnier vom Tischfussball Club Züri, mit Walliser Raclette. Ab 19:30 Uhr, Aamäldeschluss fürs Turnier 21:30 Uhr. S'Finale isch vor Mitternacht.`, `Käsekick, the fun tournament of the Tischfussball Club Zürich, with Valais raclette. From 19:30, registration for the tournament closes at 21:30. The final is before midnight.`, `Käsekick, o torneio de diversão do Tischfussball Club Zürich, com raclette do Valais. A partir das 19:30, inscrições para o torneio até às 21:30. A final é antes da meia-noite.`);
+  k('ics.text', `Käsekick, s'Plauschturnier vom Tischfussball Club Züri. Ab 19:30 Uhr, Aamäldeschluss fürs Turnier 21:30 Uhr. S'Finale isch meischtens vor Mitternacht.`, `Käsekick, the fun tournament of the Tischfussball Club Zürich. From 19:30, registration for the tournament closes at 21:30. The final is usually before midnight.`, `Käsekick, o torneio de diversão do Tischfussball Club Zürich. A partir das 19:30, inscrições para o torneio até às 21:30. A final costuma ser antes da meia-noite.`);
   k('ics.alarm', `Morn isch Käsekick`, `Käsekick is tomorrow`, `O Käsekick é amanhã`);
   k('wa.text', `Hey, de Vasco wird 35 und fiiret am Käsekick. Chumm doch au. {url}`, `Hey, Vasco turns 35 and is celebrating at the Käsekick. Come along. {url}`, `Olá, o Vasco faz 35 anos e festeja no Käsekick. Vem também. {url}`);
 

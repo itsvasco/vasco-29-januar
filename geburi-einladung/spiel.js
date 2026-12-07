@@ -1,10 +1,12 @@
-/* K5 Version 4, Runde B (Basis k5v2). Drei Sprachen (Texte in texte.js: Schweizerdeutsch, English, Português), 8 Bildschirme, Minispiel «Ballon-Platze».
-   Reihenfolge (Vasco 2026-11-18): Start, Käsekick, Wo und wann, Bisch debi (Kicker), Teilnahme (eigener Name und Begleiter),
-   Spiel (Überspringe statt Witer), Rangliste, Schluss (hier wird die Zusage gesendet). Die Namensseite entfällt.
-   Runde C (A-291.7, Vasco 2026-11-19): viel weniger Text; Teilnahme mit einem Namensfeld; Spiel 20 s; Schluss mit Liste und Nachfrage.
-   Gespeichert wird nur über daten.js: Datenbank, nur mit ?daten=lokal localStorage. Werte aus der Datenbank
-   erscheinen nur über textContent. Bewegung: WAAPI und CSS auf transform und opacity. prefers-reduced-motion: kein Konfetti,
-   keine fliegenden Teile, das Spiel bleibt spielbar. */
+/* K12 «Plakatserie» (A-291.16), Runde 3 (Vasco 2026-12-01): acht Bildschirme (Reihenfolge bei BILD). Herkunft K5 Version 4. Drei Sprachen (texte.js), Minispiel «Ballon-Platze».
+   Reihenfolge: Start (S1), Käsekick, De Abig, Bisch debi (Kicker), Teilnahme (Vorname und E-Mail Pflicht, Begleiter freiwillig), Spiel (Einleitung mit «Abgmacht», dann die Runde),
+   Rangliste, Schluss. Die Adresse steht auf De Abig.
+   Die Zusage wird auf der Teilnahme gespeichert, bevor das Spiel beginnt. Nach «Zuesag abschicke» folgt immer die Einleitung des Spiels; sie lässt sich nicht überspringen,
+   erst in der laufenden Runde gibt es «Überspringe». Gespeichert wird nur über daten.js (im Entwurf lokal).
+   Die E-Mail geht nur an KK.zusageSpeichern: nie in die Adresse, nie in die Konsole, nie in merkName oder zugesagt.
+   Navigation wie eine Präsentation: Wischen, Tipp auf den Rand (je 20 % der Breite), Pfeiltasten; nie auf dem Spiel (Einleitung und Runde) und nie in Feldern.
+   Werte aus dem Speicher erscheinen nur über textContent. Bewegung: WAAPI und CSS auf transform und opacity. prefers-reduced-motion: kein Konfetti,
+   keine fliegenden Teile, kein Gleiten zwischen den Bildschirmen, keine Laufschrift der Fotos, das Spiel bleibt spielbar. */
 (async function () {
   'use strict';
   window.TEXTE.anwenden(); /* Sprache sofort, auch wenn die Datenbank noch lädt */
@@ -25,10 +27,12 @@
     ort: 'TFCZ Clublokal, Landenbergstrasse 10, 8037 Zürich',
     get text() { return t('ics.text'); }
   };
-  const ANZAHL_VERSUCHE = 5;
-  /* Reihenfolge (Vasco 2026-11-21): Die Käsekick-Seite (s2) kommt nach der Zusage im Tischfussball (s4). Auf dem Nein-Weg (Seite «absage») wird sie nie gezeigt. */
-  const BILD = { start: 0, wo: 1, zusage: 2, kaese: 3, teil: 4, spiel: 5, rang: 6, schluss: 7 };
+  const ANZAHL_VERSUCHE = 2; /* Vasco 2026-12-02: «beim 3ten mal das Tor»: zwei Paraden mit den Sprüchen 1 und 2, der dritte Nei-Schuss geht ins Tor, dazu «Ich cha nümme» */
+  /* Reihenfolge (Runde 2, Vasco 2026-11-30): Start (s1), Käsekick (s2), De Abig (sabend), Bisch debi (s4), Teilnahme (s5), Spiel (s6), Rangliste (s7), Schluss (s8).
+     Die Absage hängt weiter an Bisch debi. */
+  const BILD = { start: 0, kaese: 1, abend: 2, zusage: 3, teil: 4, spiel: 5, rang: 6, schluss: 7 };
   const ANZAHL_BILDER = 8;
+  const EMAIL_MAX = KK.GRENZEN.EMAIL;
   const NAME_MAX = KK.GRENZEN.NAME;
   const spruchNein = (i) => t('nein.s' + (i + 1));
   /* Spiel: Farbe bestimmt die Punkte. Der Töggeliball zieht 5 Punkt ab und sprengt alle Ballone im Umkreis. */
@@ -48,7 +52,6 @@
     ],
     VASCO_ZEITEN: [3, 13], /* genau ein Vasco-Ballon alle 10 s, höchstens 2 je Runde (20 s; bei 30 s waren es 3) */
     STUFE_SEKUNDEN: 4, STUFE_MAX: 4, TEMPO_JE_STUFE: 0.375, /* Runde A-291.7: 20 s statt 30 s, die Stufen rücken zusammen, das Endtempo bleibt 2,5-fach */
-    INTRO_MS: 3200,
     SPAWN_MIN: 300, SPAWN_MAX: 520, GLEICHZEITIG: 16
   };
   const MAX_BEGLEITUNG = KK.GRENZEN.BEGLEITUNG; /* die Datenbank nimmt höchstens 10 Begleiter je Zusage */
@@ -60,13 +63,16 @@
     'Für diesen Namen sind schon genug Runden gespeichert.': 'fe.runden',
     'Die Eingabe ist ungültig (Name, Handy oder Begleitung prüfen).': 'fe.eingabe',
     'Die Eingabe ist ungültig (Name oder Begleitung prüfen).': 'fe.eingabe',
+    'Die Eingabe ist ungültig (Name, E-Mail oder Begleitung prüfen).': 'fe.eingabe',
     'Diese Zusage wurde zu oft geändert.': 'fe.zuoft',
     'Gerätekennung fehlt oder ist ungültig.': 'fe.geraet',
+    'Dieser Name ist schon vergeben.': 'name.vergeben',
     'Keine Verbindung. Bitte Internet prüfen und nochmals versuchen.': 'fe.verbindung'
   };
   const mundart = (m) => FEHLER[m] ? t(FEHLER[m]) : (/^Das Speichern hat nicht geklappt/.test(m) ? t('fe.speichern') : m);
-  /* gesendet: die Zusage, die dieses Gerät abgeschickt hat ({vorname, begleitung, id}). zugesagt heisst: der aktuelle Stand der Teilnahme ist genau diese Zusage.
-     Wer nach dem Abschicken zurückgeht und etwas ändert, hat zugesagt = false, und «Zuesag abschicke» ersetzt dieselbe Zusage (Vasco 2026-11-20). */
+  /* gesendet: die Zusage, die dieses Gerät abgeschickt hat ({vorname, begleitung, id, emailFeld}). zugesagt heisst: der aktuelle Stand der Teilnahme ist genau diese Zusage.
+     Wer nach dem Abschicken zurückgeht und etwas ändert, hat zugesagt = false, und «Zuesag abschicke» ersetzt dieselbe Zusage (Vasco 2026-11-20).
+     emailFeld: was beim Abschicken im E-Mail-Feld stand, nur im Arbeitsspeicher dieser Sitzung (nach dem Neuladen leer: die Adresse liegt dann nur in der Zusage selbst). */
   const stand = { vorname: '', gespielt: false, letzte: null, zugesagt: false, gesendet: null, direkt: false, personen: 1, begleitung: [] };
 
   const $ = (id) => document.getElementById(id);
@@ -75,12 +81,11 @@
   const klemme = (v, a, b) => Math.min(b, Math.max(a, v));
   const reduziert = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const warte = (ms) => new Promise((r) => setTimeout(r, reduziert() ? 0 : ms));
-  const bilder = ['s1', 's3', 's4', 's2', 's5', 's6', 's7', 's8'].map($);
+  const bilder = ['s1', 's2', 'sabend', 's4', 's5', 's6', 's7', 's8'].map($);
   const balken = Array.from(document.querySelectorAll('.story__balken progress'));
   const story = $('story');
   const schluessel = (n) => String(n || '').trim().toLocaleLowerCase('de-CH');
-  let idx = 0, ja = false;
-  let zumSchluss = false; /* «Person hinzuefüege» vom Schluss: Witer führt nach dem Eintragen direkt zurück zum Schluss, ohne Spiel */
+  let idx = 0, ja = false, neinTor = false;
 
   /* ---------------- Konfetti (canvas-confetti 1.9.4, lokal) ---------------- */
   const farbe = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -115,7 +120,7 @@
       } else if (stufe === 'spiel') {
         c({ particleCount: 12, spread: 70, startVelocity: 22, ticks: 60, origin: { x: o.x, y: o.y }, colors: farben, scalar: .7, disableForReducedMotion: true });
       } else if (stufe === 'boom') {
-        const dunkel = [farbe('--k5-figur-nein') || '#d63b3b', '#1c2832', '#ffffff', farbe('--k5-gold') || '#f2b400'];
+        const dunkel = [farbe('--k12-creme') || '#F4EDE1', farbe('--k12-dunkel') || '#0E4D5C', farbe('--k12-mittel') || '#819D9E', farbe('--k12-akzent') || '#F28C28']; /* K12: nur die Plakatpalette */
         c({ particleCount: 46, spread: 360, startVelocity: 34, gravity: 1.1, ticks: 70, origin: { x: o.x, y: o.y }, colors: dunkel, scalar: .9, shapes: ['square'], disableForReducedMotion: true });
       } else {
         c({ particleCount: 16, spread: 65, startVelocity: 24, ticks: 90, origin: { x: o.x, y: o.y }, colors: farben, disableForReducedMotion: true });
@@ -158,11 +163,7 @@
       b.classList.add('platzt');
       const r = b.getBoundingClientRect();
       feiern('platz', { x: r.left + r.width / 2, y: r.top + r.height / 3 });
-      if (zaehlen) {
-        geplatzt += 1;
-        const z = $('ballone-zaehler'); z.hidden = false; $('ballone-zahl').textContent = String(geplatzt);
-        z.classList.remove('hebt'); void z.offsetWidth; z.classList.add('hebt');
-      }
+      if (zaehlen) geplatzt += 1; /* nur noch für den Messhaken; die Kopfzeile zählt nicht mehr, dort steht das Datum (Vasco 2026-11-30) */
       setTimeout(weg, 170);
     };
     b.addEventListener('animationend', (e) => { if (e.animationName === 'steigt') { if (opts.auto) platze(false); else weg(); } });
@@ -182,9 +183,9 @@
      Ein Tipp auf einen Ballon lässt ihn platzen und löst den Knopf, das Feld oder den Link darunter aus (ballon(), pointerdown),
      so verdeckt nie einer etwas. Alle sind samt Konfetti nach höchstens 2.4 s weg. Im Spiel und bei reduzierter Bewegung gibt es keine. */
   function ballone(n) {
-    if (reduziert()) return;
+    if (reduziert() || idx === BILD.teil) return; /* nie über dem Teilnahme-Formular (A-291.16 Befund 2) */
     for (let i = 0; i < n; i++) {
-      setTimeout(() => { if (idx !== BILD.spiel) ballon({ auto: true, dauer: zwischen(0.8, 1.2), hoehe: zwischen(0.35, 0.8) }); }, i * 60);
+      setTimeout(() => { if (idx !== BILD.spiel && idx !== BILD.teil) ballon({ auto: true, dauer: zwischen(0.8, 1.2), hoehe: zwischen(0.35, 0.8) }); }, i * 60);
     }
   }
   window.__ballone = () => ({ imFlug, geplatzt });
@@ -210,60 +211,96 @@
   }
   const neuStarten = (el, k) => { el.classList.remove(k); void el.offsetWidth; el.classList.add(k); };
 
-  /* ---------------- Namen ---------------- */
-  /* Der Name ist Pflicht, höchstens 40 Zeichen. Gibt den Fehlertext oder '' zurück. */
+  /* ---------------- Namen und E-Mail ---------------- */
+  /* Der Name ist Pflicht, höchstens 40 Zeichen. Gibt den Fehlertext oder '' zurück. Leer: Anweisung, ungültig: Beschreibung (k06-anweisung-bei-leer-beschreibung-bei-ungueltig). */
   function pruefeName(v) {
     v = v.trim();
     if (!v) return t('name.fehlt');
     if (v.length > NAME_MAX) return t('name.lang', { max: NAME_MAX });
     return '';
   }
+  /* Die E-Mail der ersten Person ist Pflicht. Hat dieses Gerät schon zugesagt, darf das Feld leer bleiben: die gespeicherte Adresse bleibt stehen (daten.js). */
+  const emailFreiwillig = () => !!stand.gesendet;
+  function pruefeEmail(v) {
+    v = v.trim();
+    if (!v) return emailFreiwillig() ? '' : t('email.fehlt');
+    if (v.length > EMAIL_MAX) return t('email.lang', { max: EMAIL_MAX });
+    if (!KK.emailGueltig(v)) return t('email.falsch');
+    return '';
+  }
+
+  /* Frage 4 (Vasco 2026-12-02): ein vergebener Vorname bleibt gesperrt, bis er geändert ist (auch nach Sprachwechsel und Neuzeichnen). */
+  let nameVergeben = '';
+  const pruefeVorname = (v) => pruefeName(v) || (nameVergeben && schluessel(v) === nameVergeben ? t('name.vergeben') : '');
 
   /* ---------------- Bildschirme ---------------- */
   const nameGueltig = () => pruefeName($('vorname').value) === '';
+  /* Fehler am Feld: Text mit Zeichen, doppelter Rahmen (aria-invalid), nie nur Farbe (k06-fehler-am-feld-mit-rahmen-symbol-und-text). */
+  function feldFehler(feldId, fehlerId, text) {
+    $(fehlerId).textContent = text;
+    if (text) $(feldId).setAttribute('aria-invalid', 'true'); else $(feldId).removeAttribute('aria-invalid');
+  }
+  /* Prüft die Teilnahme. zeigen = true (Knopf, Enter): Fehler erscheinen am Feld, der Fokus springt ins erste falsche Feld. zeigen = false (Wischen, Randtipp, Pfeiltaste): still. */
+  function teilPruefen(zeigen) {
+    const fn = pruefeVorname($('vorname').value), fe = pruefeEmail($('email').value), fb = begleiterFehler();
+    if (zeigen) {
+      feldFehler('vorname', 'name-fehler', fn); feldFehler('email', 'email-fehler', fe);
+      if (fn) $('vorname').focus(); else if (fe) $('email').focus();
+      /* Das falsche Feld leuchtet rot (plakat.css) und rüttelt einmal kurz; bei reduzierter Bewegung nur rot. */
+      [['vorname', fn], ['email', fe]].forEach(([id, f]) => { if (f) neuStarten($(id).closest('.feld'), 'ruettelt'); });
+      if (fn || fe) reserviere();
+    }
+    return !fn && !fe && !fb;
+  }
   function weiterErlaubt() {
     if (idx >= ANZAHL_BILDER - 1) return false;
-    if (idx === BILD.zusage) return ja;
-    if (idx === BILD.teil) return nameGueltig() && !begleiterFehler();
-    if (idx === BILD.spiel) return false; /* auf dem Spiel gilt nur Überspringe */
+    if (idx === BILD.zusage) return ja || neinTor;
+    if (idx === BILD.teil) return teilPruefen(false);
+    if (idx === BILD.spiel) return false; /* Runde 3: die Einleitung lässt sich nicht überspringen («Abgmacht» startet die Runde); in der Runde gilt nur der Knopf «Überspringe» */
     return true;
   }
-  /* Fuss: links Zrugg, rechts die eine Hauptaktion des Bildschirms, immer an derselben Stelle. Auf dem Spiel steht an
-     der Stelle von Witer der Knopf Überspringe. */
+  /* Fuss: links Zrugg, rechts die eine Hauptaktion des Bildschirms, immer an derselben Stelle. Teilnahme: «Zuesag abschicke», solange der Stand
+     nicht gespeichert ist, sonst Witer. Spiel (Runde 3): auf der Einleitung ist der Fuss leer, weder «Zrugg» noch «Überspringe» (beide gesperrt und unsichtbar, die Höhe bleibt);
+     erst in der laufenden Runde steht rechts «Überspringe» als Textlink. Schluss: «Wiitersäge». */
   function fuss() {
-    const absage = !$('absage').hidden, letzte = idx === BILD.schluss, spiel = idx === BILD.spiel;
-    $('weiter').hidden = absage || letzte || spiel;
-    $('ueberspringen').hidden = absage || !spiel;
-    $('senden').hidden = absage || !letzte || stand.zugesagt;
-    $('nomal-spiele').hidden = absage || !letzte || !stand.zugesagt;
+    const absage = !$('absage').hidden, letzte = idx === BILD.schluss, spiel = idx === BILD.spiel, offen = idx === BILD.teil && !stand.zugesagt;
+    /* Bisch debi (Runde 3, Punkt 16): «Witer» ist ganz weg (hidden, also weder sichtbar noch fokussierbar), bis «Ja, ich bi debi» getippt ist. */
+    $('weiter').hidden = absage || letzte || spiel || offen || (idx === BILD.zusage && !(ja || neinTor));
+    $('senden').hidden = absage || !offen;
+    $('ueberspringen').hidden = absage || !spiel; $('ueberspringen').disabled = !lauf;
+    $('wiitersaege').hidden = absage || !letzte;
     $('umentscheiden').hidden = !absage;
     $('zurueck').hidden = absage;
   }
   function aktualisiereWeiter() {
-    const b = $('weiter'); b.disabled = !weiterErlaubt();
+    /* Auf der Teilnahme bleibt der Knopf frei: ein Tipp zeigt, was fehlt, statt stumm gesperrt zu sein (k08-deaktivierte-knoepfe-gov-uk-gegen-baymard). */
+    const b = $('weiter'); b.disabled = idx !== BILD.teil && !weiterErlaubt();
     story.classList.toggle('ja-gewaehlt', ja);
-    b.classList.toggle('ruft', !b.disabled && idx === BILD.zusage && ja);
+    b.classList.toggle('ruft', !b.disabled && idx === BILD.zusage && (ja || neinTor));
   }
   function zeige(i, fokus) {
-    if (i !== BILD.teil && i !== BILD.schluss) zumSchluss = false;
+    const alt = idx, altesBild = !$('absage').hidden ? $('absage') : bilder[idx];
     if (idx === BILD.spiel && i !== BILD.spiel) spielAbbrechen();
     idx = Math.max(0, Math.min(ANZAHL_BILDER - 1, i));
     bilder.forEach((b, k) => { b.hidden = k !== idx; });
     $('absage').hidden = true;
     balken.forEach((p, k) => { p.value = k <= idx ? 1 : 0; });
-    $('zurueck').disabled = idx === 0;
+    $('zurueck').disabled = idx === 0 || idx === BILD.spiel;
     story.classList.toggle('letztes', idx === ANZAHL_BILDER - 1);
     bilder[idx].scrollTop = 0;
+    /* Gleiten wie in einer Präsentation: der neue Bildschirm kommt von der Seite, aus der man blättert (nur transform und opacity). Der Grund springt ohne Übergang. */
+    if (bilder[idx] !== altesBild && !reduziert()) {
+      const b = bilder[idx]; b.classList.remove('gleitet-vor', 'gleitet-zurueck'); void b.offsetWidth; b.classList.add(idx < alt ? 'gleitet-zurueck' : 'gleitet-vor');
+    }
     if (idx === BILD.teil) {
       if (!$('vorname').value) { $('vorname').value = stand.gesendet ? stand.gesendet.vorname : KK.merkName.lesen().vorname; }
       /* Frisch geladen mit gespeicherter Zusage: die Felder zeigen die Begleiter der Zusage (einmal, danach gilt, was die Person eingetragen hat). */
       if (stand.gesendet && !felder.length && stand.gesendet.begleitung.length && !stand.felderGefuellt) fuelleBegleitung(stand.gesendet.begleitung);
       stand.felderGefuellt = true;
-      aktualisiereBegleitung(false); sperreTeilnahme();
+      aktualisiereBegleitung(false); emailStand(); sperreTeilnahme();
     }
     if (idx === BILD.kaese && window.__marquee) window.__marquee.neu();
     if (idx === BILD.zusage) setzeBall();
-    if (idx === BILD.wo) { bilder[BILD.wo].classList.remove('laeuft'); void bilder[BILD.wo].offsetWidth; bilder[BILD.wo].classList.add('laeuft'); }
     if (idx === BILD.spiel) { document.querySelectorAll('#ballone .ballon, #ballone-hinten .ballon').forEach((b) => { b.remove(); imFlug = Math.max(0, imFlug - 1); }); zeigeSpielStart(); }
     if (idx === BILD.rang) zeigeRangBild();
     if (idx === BILD.schluss) zeigeSchluss();
@@ -275,54 +312,96 @@
       if (kopf) { kopf.tabIndex = -1; kopf.focus({ preventScroll: true }); }
     }
   }
-  let letzterZeiger = null;
+  bilder.concat($('absage')).forEach((b) => b.addEventListener('animationend', (e) => { if (e.target === b) b.classList.remove('gleitet-vor', 'gleitet-zurueck'); }));
+  let letzterZeiger = null, sendet = false, vomSchluss = false;
   document.addEventListener('pointerdown', (e) => { letzterZeiger = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
-  async function weiter() {
-    if (!weiterErlaubt()) return;
+  /* Vorwärts. still = true kommt von Wischen, Randtipp und Pfeiltaste: dort geht es nur so weit, wie der Ablauf es zulässt, ohne Fehlermeldung, und nie über die Teilnahme. */
+  async function weiter(still) {
+    clearTimeout(jaWeiter);
+    if (sendet || !$('absage').hidden) return;
     const von = idx;
-    if (von === BILD.teil) { await nameUebernehmen(); }
-    zeige(von === BILD.teil && (zumSchluss || stand.direkt) ? BILD.schluss : idx + 1); /* nach dem Abschicken in dieser Sitzung führt Witer von der Teilnahme direkt zum Schluss, das Spiel ist schon gespielt */
-    if (von === BILD.start || von === BILD.kaese || von === BILD.wo || von === BILD.teil) {
+    if (von === BILD.teil) {
+      /* Auf der Teilnahme führt vorwärts nur der Knopf (CEO-Entscheid 2026-11-30): Wischen, Randtipp und Pfeiltaste speichern nie und blättern dort nicht vor. */
+      if (still === true) return;
+      if (!teilPruefen(true)) return;
+      nameUebernehmen();
+      /* Runde 3 (Vasco 2026-12-01: «das Minispiel startet oft nicht»): Nach «Zuesag abschicke» folgt immer die Einleitung des Spiels, auch wenn dieses Gerät schon
+         einmal zugesagt hatte (vorher ging es dann direkt zum Schluss; gemessen 0 von 10, pruefen/r3/spielstart-vorher-webkit.txt). Ohne Spiel zum Schluss kommt nur,
+         wer nichts geändert hat und mit «Witer» weitergeht, und wer auf dem Schluss «Zuesag ändere» gewählt hat (vomSchluss): der kehrt nach dem Abschicken dorthin zurück. */
+      const schonDa = stand.direkt, zumSchluss = vomSchluss; let abgeschickt = false; vomSchluss = false;
+      if (!stand.zugesagt) {
+        sendet = true; const gespeichert = await sende(); sendet = false;
+        if (!gespeichert || idx !== BILD.teil) return;
+        abgeschickt = true;
+        feiern('gross', letzterZeiger && performance.now() - letzterZeiger.t < 3000 ? letzterZeiger : $('senden'));
+      }
+      zeige(!zumSchluss && (abgeschickt || !schonDa) ? BILD.spiel : BILD.schluss);
+      return;
+    }
+    if (!weiterErlaubt()) return;
+    if (von === BILD.zusage && neinTor && !ja) { zeigeAbsage(); return; } /* Nei-Tor getroffen: «Witer» führt zur Absage */
+    zeige(idx + 1);
+    if (von === BILD.start || von === BILD.kaese || von === BILD.abend) {
       feiern('klein', letzterZeiger && performance.now() - letzterZeiger.t < 1500 ? letzterZeiger : $('weiter'));
       ballone(3);
     }
   }
   function zurueck() {
+    if (sendet) return;
+    if (!$('absage').hidden) { zeige(BILD.zusage); spruch(t('zusage.offen')); return; }
     if (idx === BILD.teil && nameGueltig()) nameUebernehmen();
-    if (idx <= 0) return;
-    /* Wer schon zugesagt hat (Ändern), geht von der Rangliste zurück direkt zur Teilnahme: das Spiel startet nirgends von selbst. */
-    const nachTeil = !!stand.gesendet && idx === BILD.rang;
-    zeige(nachTeil ? BILD.teil : idx - 1);
+    if (idx <= 0 || idx === BILD.spiel) return; /* auf dem Spiel gibt es kein Zrugg (Runde 3) */
+    if (idx === BILD.teil) vomSchluss = false;
+    if (idx === BILD.rang) { zeige(BILD.teil); return; } /* zurück von der Rangliste: an der Einleitung vorbei zur Teilnahme, sonst wäre dort Schluss (kein Zrugg auf dem Spiel) */
+    zeige(idx - 1);
   }
-  $('ueberspringen').addEventListener('click', () => { if (idx === BILD.spiel) zeige(BILD.rang); });
-  $('weiter').addEventListener('click', weiter);
+  /* «Überspringe» gibt es nur in der laufenden Runde. Die bis dahin geholten Punkte zählen (spielAbbrechen speichert sie) und stehen auf der Rangliste. */
+  $('ueberspringen').addEventListener('click', () => {
+    if (idx !== BILD.spiel || !lauf) return;
+    stand.gespielt = true; stand.letzte = lauf.punkte > 0 ? { grund: 'abbruch', punkte: lauf.punkte, fehler: '' } : null;
+    zeige(BILD.rang);
+  });
+  $('weiter').addEventListener('click', () => weiter());
+  $('senden').addEventListener('click', () => weiter());
   $('zurueck').addEventListener('click', zurueck);
-  /* Wischen (Vasco 2026-11-21): links vor, rechts zurück, über dieselben Wege wie die Knöpfe (weiter(), zurueck()). Es gilt nur, wo der Knopf sichtbar und frei ist.
-     Kein Wischen im Tischfussball, im Punktespiel, im Bilderkarussell, in Feldern, im offenen Lichtkasten und auf der Absage. Touch-Ereignisse statt Zeiger-Ereignisse:
-     Chrome bricht Zeiger-Ereignisse ab, sobald es ein Rollen beginnt. Waagrecht gilt ab 60 px und mehr als doppelt so weit wie senkrecht; wer dabei rollte, wischt nicht. */
-  (function wischen() {
-    const bahn = $('bahn'); let w = null;
-    const frei = (k) => { const b = $(k); return !b.hidden && !b.disabled; };
+  /* Navigation wie eine Präsentation (Vasco 2026-11-30), über dieselben Wege wie die Knöpfe (weiter(), zurueck()); die Knöpfe bleiben sichtbar
+     (k04-gesten-brauchen-einzelzeiger-alternative, k04-gesten-auffindbar-und-ersetzbar).
+     1. Wischen: nach links vor, nach rechts zurück. Touch-Ereignisse statt Zeiger-Ereignisse: Chrome bricht Zeiger-Ereignisse ab, sobald es ein Rollen beginnt.
+        Waagrecht gilt ab 60 px und mehr als doppelt so weit wie senkrecht; wer dabei rollte, wischt nicht. Das Karussell der Fotos wischt nur die Fotos.
+     2. Tipp auf den Rand: rechte 20 % der Breite vor, linke 20 % zurück. Nie auf Knöpfen, Links, Feldern, Aufklappzeilen, im Karussell, auf dem Tisch und in der Rangliste.
+     3. Pfeiltasten rechts und links.
+     Gesperrt: auf dem Spiel (Einleitung und Runde, Runde 3), in Eingabefeldern, im offenen Bildbetrachter. Vorwärts nur, wenn der Ablauf es zulässt (weiter(true)); auf der Teilnahme nur der Knopf. */
+  const gesteGesperrt = () => idx === BILD.spiel || !!document.querySelector('dialog[open]');
+  (function gesten() {
+    const bahn = $('bahn'); let w = null, gewischt = 0;
     bahn.addEventListener('touchstart', (e) => {
       const ziel = e.target.closest ? e.target : e.target.parentElement;
-      if (e.touches.length !== 1 || (ziel && ziel.closest('input, textarea, select, summary, .feld, .felder, .feld__leeren, .bilderfolge, #spielfeld, #tisch, .spiel__feld'))) { w = null; return; }
-      const t0 = e.touches[0]; w = { x: t0.clientX, y: t0.clientY, st: bilder[idx].scrollTop, idx };
+      if (e.touches.length !== 1 || gesteGesperrt() || (ziel && ziel.closest('input, textarea, select, .feld, .bilderfolge, #spielfeld, .rangliste'))) { w = null; return; }
+      const t0 = e.touches[0], b = !$('absage').hidden ? $('absage') : bilder[idx]; w = { x: t0.clientX, y: t0.clientY, st: b.scrollTop, b, idx };
     }, { passive: true });
     bahn.addEventListener('touchcancel', () => { w = null; }, { passive: true });
     bahn.addEventListener('touchend', (e) => {
       const s = w; w = null;
-      if (!s || e.changedTouches.length !== 1 || s.idx !== idx) return;
-      if (idx === BILD.zusage || idx === BILD.spiel || !$('absage').hidden || document.querySelector('dialog[open]')) return;
+      if (!s || e.changedTouches.length !== 1 || s.idx !== idx || gesteGesperrt()) return;
       const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
-      if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy) || bilder[idx].scrollTop !== s.st) return;
-      if (dx < 0 && frei('weiter')) weiter();
-      else if (dx > 0 && frei('zurueck')) zurueck();
+      if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy) || s.b.scrollTop !== s.st) return;
+      gewischt = performance.now();
+      if (dx < 0) weiter(true); else zurueck();
     }, { passive: true });
+    bahn.addEventListener('click', (e) => {
+      /* detail 0: Klick von der Tastatur oder aus einem Skript, kein Tipp. Kurz nach einem Wisch zählt kein Tipp. */
+      if (e.defaultPrevented || e.detail === 0 || gesteGesperrt() || performance.now() - gewischt < 400) return;
+      const ziel = e.target.closest ? e.target : e.target.parentElement;
+      if (!ziel || ziel.closest('button, a[href], input, textarea, select, label, summary, .feld, .bilderfolge, #spielfeld, .ballon, .rangliste, #tisch')) return;
+      if (String(window.getSelection && window.getSelection()).trim()) return; /* wer Text markiert, blättert nicht */
+      const r = story.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+      if (x >= 0.8) weiter(true); else if (x <= 0.2) zurueck();
+    });
   })();
   document.addEventListener('keydown', (ev) => {
-    if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    if (ev.altKey || ev.ctrlKey || ev.metaKey || gesteGesperrt()) return;
     if (ev.target.closest && ev.target.closest('input, select, textarea, summary, #spielfeld, .bilderfolge__bahn, dialog[open]')) return;
-    if (ev.key === 'ArrowRight') { ev.preventDefault(); weiter(); }
+    if (ev.key === 'ArrowRight') { ev.preventDefault(); weiter(true); }
     else if (ev.key === 'ArrowLeft') { ev.preventDefault(); zurueck(); }
   });
 
@@ -330,42 +409,62 @@
   const vonName = von && von.trim() ? von.trim().slice(0, 40) : '';
   if (vonName) $('von').hidden = false;
 
-  /* ---------------- Bild 5: Teilnahme, erster Teil: Name ---------------- */
+  /* ---------------- Bild 5: Teilnahme, erster Teil: Name und E-Mail ---------------- */
   const gleicheListe = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
-  const istGesendet = () => !!stand.gesendet && stand.gesendet.vorname === stand.vorname && gleicheListe(stand.gesendet.begleitung, stand.begleitung);
-  /* Beim Start: Hat dieses Gerät schon zugesagt (gespeicherte Id), gilt diese Zusage. Name und Begleiter erscheinen in der Teilnahme (zeige). */
+  const emailFeld = () => $('email').value.trim().toLowerCase();
+  const istGesendet = () => !!stand.gesendet && stand.gesendet.vorname === stand.vorname && gleicheListe(stand.gesendet.begleitung, stand.begleitung) && (stand.gesendet.emailFeld || '') === emailFeld() && !!stand.gesendet.mitglied === $('mitglied').checked;
+  /* Beim Start: Hat dieses Gerät schon zugesagt (gespeicherte Id), gilt diese Zusage. Name und Begleiter erscheinen in der Teilnahme (zeige).
+     Die E-Mail wird nicht zurückgelesen: das Feld bleibt leer, die gespeicherte Adresse bleibt in der Zusage stehen. */
   function ladeEigene() {
     const z = KK.zugesagt.eigene();
     if (!z) return;
-    stand.gesendet = { vorname: z.vorname, begleitung: z.begleitung.slice(), id: z.id };
+    stand.gesendet = { vorname: z.vorname, begleitung: z.begleitung.slice(), id: z.id, emailFeld: '', mitglied: z.mitglied === true };
+    $('mitglied').checked = z.mitglied === true;
     stand.vorname = z.vorname; stand.personen = z.personen; stand.begleitung = z.begleitung.slice();
-    stand.zugesagt = true; stand.direkt = true; /* Ändern: Witer von der Teilnahme geht direkt zum Schluss, ohne Spiel */
+    stand.zugesagt = true; stand.direkt = true; /* Ändern: von der Teilnahme geht es direkt zum Schluss, ohne Spiel */
   }
   ladeEigene();
-  async function nameUebernehmen() {
+  function nameUebernehmen() {
     const v = $('vorname').value.trim();
-    stand.vorname = v; KK.merkName.setzen(v, '');
+    stand.vorname = v; KK.merkName.setzen(v, ''); /* nur der Vorname; die E-Mail kommt nie in merkName */
     /* Die Zusage gehört zum Gerät und wird an ihrer gespeicherten Id erkannt (beim Start geladen, ladeEigene), nie am Vornamen:
        ein geänderter Name, auch der eigene, ersetzt dieselbe Zusage. */
     aktualisiereBegleitung(false);
-    stand.zugesagt = istGesendet();
   }
-  function nameEingabe() {
-    const f = pruefeName($('vorname').value);
-    const leerVorname = !$('vorname').value.trim();
-    /* «Name fehlt» zeigt die Seite erst nach dem Absenden, die Längenregel sofort. */
-    $('name-fehler').textContent = f && !leerVorname ? f : '';
-    $('vorname').toggleAttribute('aria-invalid', !!f && !leerVorname);
-    if (idx === BILD.teil) aktualisiereWeiter();
+  /* Stand der Teilnahme aus den Feldern: bestimmt, ob im Fuss «Zuesag abschicke» oder «Witer» steht. */
+  function teilStand() {
+    stand.vorname = $('vorname').value.trim();
+    stand.zugesagt = istGesendet();
+    if (idx === BILD.teil) { aktualisiereWeiter(); fuss(); }
+  }
+  /* E-Mail-Feld: Pflicht bei einer neuen Zusage. Am Feld steht kein Hinweis zu Zweck, Löschung oder Datenverarbeitung (Vasco 2026-12-01).
+     Nur wenn das Gerät schon zugesagt hat und das Feld leer ist, sagt eine Zeile, dass die Adresse schon da ist und das Feld leer bleiben darf. */
+  function emailStand() {
+    const frei = emailFreiwillig() && !$('email').value.trim();
+    $('email').required = !emailFreiwillig();
+    $('email-frei').hidden = !emailFreiwillig();
+    const h = $('email-hinweis'); h.hidden = !frei; h.textContent = frei ? t('email.bekannt') : '';
+  }
+  /* Prüfung: beim Abschicken alle Felder; beim Verlassen eines ausgefüllten Felds dieses eine (k06-inline-validieren-beim-verlassen-des-felds);
+     steht ein Fehler, wird bei jedem Tastenanschlag neu geprüft, bis er weg ist (k06-fehlerzustand-bei-jedem-tastenanschlag-neu-pruefen).
+     Die Längenregel des Namens meldet sich sofort. Die Meldung nach dem Verlassen kommt 250 ms später: eine Änderung der Seite mitten im Tipp
+     auf den nächsten Knopf verschob in WebKit die Seite, der Tipp ging verloren. */
+  function feldHorchen(feldId, fehlerId, pruefe, sofort) {
+    const f = $(feldId);
+    f.addEventListener('input', () => {
+      const fe = pruefe(f.value);
+      if (f.hasAttribute('aria-invalid') || (sofort && sofort(f.value))) feldFehler(feldId, fehlerId, f.value.trim() || f.hasAttribute('aria-invalid') ? fe : '');
+      if (feldId === 'email') emailStand();
+      teilStand();
+    });
+    f.addEventListener('blur', () => { setTimeout(() => { if (idx === BILD.teil && f.value.trim() && document.activeElement !== f) feldFehler(feldId, fehlerId, pruefe(f.value)); }, 250); });
   }
   $('vorname').value = KK.merkName.lesen().vorname;
-  $('vorname').addEventListener('input', nameEingabe);
-  $('nameform').addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const f = pruefeName($('vorname').value);
-    if (f) { $('name-fehler').textContent = f; $('vorname').setAttribute('aria-invalid', 'true'); $('vorname').focus(); return; }
-    weiter();
-  });
+  feldHorchen('vorname', 'name-fehler', pruefeVorname, (v) => v.trim().length > NAME_MAX);
+  feldHorchen('email', 'email-fehler', pruefeEmail);
+  $('nameform').addEventListener('submit', (ev) => { ev.preventDefault(); weiter(); });
+  /* Mitglied (Vasco 2026-12-02): ändert den Stand wie ein Feld; nach dem Abschicken erscheint wieder «Zuesag abschicke». */
+  $('mitglied').addEventListener('change', () => { aktualisiereBegleitung(false); });
 
   /* ---------------- Bild 4: Kickertisch (Draufsicht, Torwart gegen Torwart; viewBox 300 x 360) ---------------- */
   const ball = $('ball'), wart = $('wart'), wartJa = $('wart-ja'), tisch = $('tisch');
@@ -388,7 +487,7 @@
     return a.finished.catch(() => {});
   }
   function dreh(grad, ms) { if (!reduziert()) $('ball-dreh').animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(' + grad + 'deg)' }], { duration: ms, easing: 'linear' }); }
-  function setzeBall() { pos.ball = MITTE.slice(); setze(ball, MITTE); pos.wartJa = WART_JA.slice(); setze(wartJa, pos.wartJa); }
+  function setzeBall() { neinTor = false; clearTimeout(jaWeiter); pos.wart = WART_NEIN.slice(); setze(wart, pos.wart); pos.ball = MITTE.slice(); setze(ball, MITTE); pos.wartJa = WART_JA.slice(); setze(wartJa, pos.wartJa); }
   setze(ball, MITTE); setze(wart, pos.wart); setze(wartJa, pos.wartJa);
 
   function spruch(text) {
@@ -398,10 +497,25 @@
   }
   function zeile() { /* Die Seite nennt keine Zahl der Versuche (Vasco 2026-11-17). */ }
 
+  var jaWeiter = 0;
   async function schiesse(ziel) {
     if (besetzt) return;
-    if (ziel === 'nein' && aufgegeben) { zeigeAbsage(); return; }
     besetzt = true;
+    if (ziel === 'nein' && aufgegeben && neinTor) { besetzt = false; zeigeAbsage(); return; } /* schon im Tor: Nei führt direkt zur Absage */
+    if (ziel === 'nein' && aufgegeben) {
+      /* Vasco 2026-12-02: nach drei Paraden gibt der Torwart auf, der Ball geht ins Nei-Tor. «Witer» führt zur Absage, ohne Tipp nach 3 s von selbst. */
+      if (pos.ball[0] !== MITTE[0] || pos.ball[1] !== MITTE[1]) { await bewege(ball, 'ball', MITTE, 250, 'ease-in-out'); }
+      dreh(-540, 420);
+      bewege(wart, 'wart', [248, WART_NEIN[1]], 300, 'cubic-bezier(.3,.8,.4,1)');
+      await bewege(ball, 'ball', [zwischen(138, 162), 14], 420, 'cubic-bezier(.25,.6,.4,1)');
+      if (!reduziert()) $('tor-nein').animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(1.7)' }, { transform: 'scaleY(1)' }], { duration: 420 }).finished.catch(() => {});
+      ja = false; neinTor = true;
+      spruch(t('nein.s5'));
+      aktualisiereWeiter(); fuss(); reserviere();
+      besetzt = false;
+      clearTimeout(jaWeiter); const hier = idx; jaWeiter = setTimeout(() => { if (idx === hier && neinTor && !ja && $('absage').hidden && !document.querySelector('dialog[open]')) weiter(true); }, 3000);
+      return;
+    }
     if (ziel === 'ja') {
       if (pos.ball[0] !== MITTE[0] || pos.ball[1] !== MITTE[1]) { await bewege(ball, 'ball', MITTE, 250, 'ease-in-out'); }
       if (pos.wartJa[0] !== 150) { await bewege(wartJa, 'wartJa', WART_JA, 200, 'ease-in-out'); }
@@ -411,11 +525,13 @@
       bewege(wartJa, 'wartJa', [52, WART_JA[1]], 300, 'cubic-bezier(.3,.8,.4,1)');
       await bewege(ball, 'ball', [tx, 346], 420, 'cubic-bezier(.25,.6,.4,1)');
       if (!reduziert()) $('tor-ja').animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(1.7)' }, { transform: 'scaleY(1)' }], { duration: 420 }).finished.catch(() => {});
-      ja = true;
+      ja = true; neinTor = false;
       spruch(t('zusage.tor'));
-      aktualisiereWeiter();
+      aktualisiereWeiter(); fuss(); reserviere();
       feiern('gross', tisch); ballone(6);
       besetzt = false;
+      /* Vasco 2026-12-02: nach dem Ja geht es nach 3 s von selbst weiter, wenn niemand selbst auf «Witer» tippt. */
+      clearTimeout(jaWeiter); const hier = idx; jaWeiter = setTimeout(() => { if (idx === hier && ja && !document.querySelector('dialog[open]')) weiter(true); }, 3000);
     } else {
       const tx = zwischen(112, 188);
       versuche += 1; zeile();
@@ -442,25 +558,46 @@
   async function zeigeAbsage() {
     /* Wer nach einer Zusage Nei wählt, zieht die Zusage zurück (lokal wie live über KK.zusageZurueckziehen({geraet, name})), die Tafel zählt sie nicht mehr.
        Klappt es nicht (zum Beispiel zu schnell), bleibt die Zusage bestehen und die Absage-Seite sagt es freundlich. */
-    let fehler = '';
+    let fehler = ''; const hatteZusage = !!stand.gesendet;
     if (stand.gesendet) {
       try {
         await KK.zusageZurueckziehen({ geraet: KK.geraet(), name: stand.gesendet.vorname });
         KK.zugesagt.entfernen(stand.gesendet.vorname);
-        stand.gesendet = null; stand.zugesagt = false; stand.direkt = false; zumSchluss = false;
+        stand.gesendet = null; stand.zugesagt = false; stand.direkt = false;
       } catch (e) { fehler = t('absage.fehler', { fehler: mundart(e.message) }); }
     }
     $('absage-fehler').textContent = fehler; $('absage-fehler').hidden = !fehler;
+    if (!$('absage-name').value) $('absage-name').value = $('vorname').value.trim() || KK.merkName.lesen().vorname;
+    absageStand(true); /* Vasco 2026-12-02: «hier muss ich gleich den Namen haben (ohne Mail)», auch nach einer zurückgezogenen Zusage */
     $('s4').hidden = true; $('absage').hidden = false; $('absage').scrollTop = 0;
     $('weiter').disabled = true; fuss(); reserviere();
     const h = $('ta'); h.tabIndex = -1; h.focus({ preventScroll: true });
   }
+  /* Absage ohne vorherige Zusage (Runde 3, Punkt 15, Vasco 2026-12-01): wer mag, schickt sie mit dem Vornamen ab. Freiwillig, ohne E-Mail, nur über KK.absageSpeichern
+     (im Entwurf lokal). Wer vorher zugesagt hatte, sieht das Feld nicht: dort zieht das Nei die Zusage zurück. Der Vorname erscheint nur über textContent. */
+  let absageGesendet = KK.absage ? KK.absage.eigene() : '';
+  function absageStand(zeigen) {
+    const kann = typeof KK.absageSpeichern === 'function' && zeigen;
+    $('absageform').hidden = !kann || !!absageGesendet;
+    const d = $('absage-danke'); d.hidden = !(kann && absageGesendet); d.textContent = absageGesendet ? t('absage.danke', { name: absageGesendet }) : '';
+  }
+  $('absage-name').addEventListener('input', () => { if ($('absage-name').hasAttribute('aria-invalid')) feldFehler('absage-name', 'absage-name-fehler', pruefeName($('absage-name').value)); });
+  $('absageform').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const v = $('absage-name').value.trim(), f = pruefeName(v);
+    feldFehler('absage-name', 'absage-name-fehler', f);
+    if (f) { $('absage-name').focus(); return; }
+    const knopf = $('absage-senden'); knopf.disabled = true;
+    try { await KK.absageSpeichern({ geraet: KK.geraet(), name: v }); absageGesendet = v; absageStand(true); reserviere(); }
+    catch (e) { feldFehler('absage-name', 'absage-name-fehler', mundart(e.message)); }
+    knopf.disabled = false;
+  });
   $('ja').addEventListener('click', () => schiesse('ja'));
   $('nein').addEventListener('click', () => schiesse('nein'));
-  $('umentscheiden').addEventListener('click', () => { zeige(BILD.zusage); spruch(t('zusage.offen')); });
+  $('umentscheiden').addEventListener('click', zurueck);
 
   /* ---------------- Bild 5: Teilnahme, zweiter Teil: Wen nimmsch mit ---------------- */
-  /* Namen der Begleiter: Felder mit «+ no öpper». Die Anzahl ergibt sich aus den ausgefüllten Vornamen. Gesendet wird erst auf dem Schlussbild. */
+  /* Namen der Begleiter: Felder mit «+ no öpper», freiwillig, nur Vorname, nie eine E-Mail. Die Anzahl ergibt sich aus den ausgefüllten Vornamen. */
   const felder = [];
   const MAX = MAX_BEGLEITUNG;
   let feldNr = 0;
@@ -470,7 +607,8 @@
     stand.personen = 1 + stand.begleitung.length;
     $('begleiter-fehler').textContent = begleiterFehler();
     sperreTeilnahme();
-    if (idx === BILD.teil) aktualisiereWeiter();
+    stand.zugesagt = istGesendet();
+    if (idx === BILD.teil) { aktualisiereWeiter(); fuss(); }
   }
   /* Nach dem Abschicken bleibt die Teilnahme offen: Name ändern und Personen hinzufügen geht, «Zuesag abschicke» ersetzt dieselbe Zusage. */
   function sperreTeilnahme() {
@@ -479,16 +617,14 @@
     felder.forEach((f) => { f.input.disabled = zu; f.zeile.querySelector('button').disabled = zu; });
     $('mehr').disabled = zu || felder.length >= MAX;
     $('teil-gesendet').hidden = !stand.gesendet;
-    $('teil-gesendet').setAttribute('data-t', zu ? 'teil.gesperrt' : 'teil.gesendet');
-    $('teil-gesendet').textContent = t(zu ? 'teil.gesperrt' : 'teil.gesendet');
   }
   function feldBauen(wert, fokus) {
     const i = ++feldNr;
     const z = document.createElement('div'); z.className = 'begleiter__zeile';
-    z.innerHTML = '<div class="feld feld--breit"><span class="feld__eingabe"><input type="text" maxlength="30" autocomplete="off" placeholder="' + t('beg.vorname@placeholder') + '"><label></label></span></div><button class="btn btn--zwei btn--symbol" type="button" aria-label="' + t('beg.weg1@aria-label') + '"><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>';
+    z.innerHTML = '<div class="feld feld--breit"><span class="feld__eingabe"><input type="text" maxlength="30" autocomplete="off"><label></label></span></div><button class="btn btn--zwei btn--symbol" type="button" aria-label="' + t('beg.weg1@aria-label') + '"><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>';
     const inp = z.querySelector('input'), lab = z.querySelector('label'), weg = z.querySelector('button');
     inp.id = 'beg-' + i; lab.setAttribute('for', inp.id); inp.value = wert || '';
-    const rest = () => { const n = felder.findIndex((f) => f.zeile === z); lab.textContent = t('beg.feld', { n: n + 1 }); weg.setAttribute('aria-label', t('beg.weg', { n: n + 1 })); };
+    const rest = () => { const n = felder.findIndex((f) => f.zeile === z); lab.textContent = t('beg.feld', { n: n + 1 }) + ' '; const m = document.createElement('span'); m.className = 'feld__frei'; m.textContent = t('feld.freiwillig'); lab.appendChild(m); weg.setAttribute('aria-label', t('beg.weg', { n: n + 1 })); };
     /* Nur beim Tippen auswerten, nie erst beim Verlassen des Felds: Eine Änderung der Seite beim Blur verschob in WebKit die Seite mitten
        im Tipp auf «+ no öpper», der Tipp ging verloren. */
     inp.addEventListener('input', () => aktualisiereBegleitung());
@@ -496,7 +632,13 @@
     felder.push({ zeile: z, input: inp, rest });
     $('begleiter').appendChild(z); felder.forEach((f) => f.rest());
     if (!reduziert()) z.animate([{ opacity: 0, transform: 'translateY(-.5rem) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
-    if (fokus) inp.focus({ preventScroll: false });
+    if (fokus) {
+      inp.focus({ preventScroll: true });
+      /* Das neue Feld steht oberhalb von «+ no öpper» (Vasco 2026-11-30); Feld und Knopf rollen zusammen in die Sicht. */
+      const knopf = $('mehr').closest('p') || $('mehr');
+      (knopf.scrollIntoViewIfNeeded ? knopf.scrollIntoViewIfNeeded(false) : knopf.scrollIntoView({ block: 'nearest' }));
+      z.scrollIntoView({ block: 'nearest' });
+    }
     return inp;
   }
   function fuelleBegleitung(namen) {
@@ -505,7 +647,26 @@
     aktualisiereBegleitung(false);
   }
   $('mehr').addEventListener('click', () => { if (felder.length >= MAX) return; feldBauen('', true); aktualisiereBegleitung(false); });
-  $('begleitform').addEventListener('submit', (ev) => { ev.preventDefault(); if (weiterErlaubt()) weiter(); });
+  $('begleitform').addEventListener('submit', (ev) => { ev.preventDefault(); weiter(); });
+
+  /* Die Zusage speichern (auf der Teilnahme, vor dem Spiel). Ein Weg lokal und live: dasselbe Gerät ersetzt seine Zusage, es entsteht keine zweite.
+     Die E-Mail geht nur in diesen Aufruf. Ist das Feld leer (Ändern nach dem Neuladen), bleibt die gespeicherte Adresse stehen. */
+  async function sende() {
+    const knopf = $('senden'); knopf.disabled = true; $('senden-fehler').textContent = '';
+    const id = KK.geraet(), mail = $('email').value.trim();
+    /* Frage 4 (Vasco 2026-12-02): ein Vorname, den schon ein anderes Gerät zugesagt hat, ist gesperrt; der Hinweis steht rot am Feld. */
+    try { if (KK.nameFrei && !(await KK.nameFrei({ geraet: id, name: stand.vorname }))) throw new Error('Dieser Name ist schon vergeben.'); } catch (e) { if (e.message === 'Dieser Name ist schon vergeben.') { knopf.disabled = false; nameVergeben = schluessel(stand.vorname); feldFehler('vorname', 'name-fehler', t('name.vergeben')); $('vorname').focus(); neuStarten($('vorname').closest('.feld'), 'ruettelt'); reserviere(); return false; } }
+    try {
+      await KK.zusageSpeichern({ geraet: id, name: stand.vorname, email: mail || undefined, begleitung: stand.begleitung, mitglied: $('mitglied').checked, sprache: T.sprache() });
+    } catch (e) { $('senden-fehler').textContent = mundart(e.message); knopf.disabled = false; return false; }
+    knopf.disabled = false;
+    if (stand.gesendet && stand.gesendet.vorname !== stand.vorname) KK.zugesagt.entfernen(stand.gesendet.vorname);
+    stand.gesendet = { vorname: stand.vorname, begleitung: stand.begleitung.slice(), id, emailFeld: mail.toLowerCase(), mitglied: $('mitglied').checked };
+    stand.direkt = true; stand.zugesagt = true; absageGesendet = ''; /* wer zusagt, hat nicht mehr abgesagt (daten.js löscht die Absage des Geräts) */
+    KK.zugesagt.setzen(stand.vorname, stand.personen, stand.begleitung, id, $('mitglied').checked); /* Vorname, Zahl, Begleiter, Id, Mitglied; keine E-Mail */
+    emailStand(); sperreTeilnahme();
+    return true;
+  }
 
   /* ---------------- Termin (Kalender steht auf dem Schlussbild) ---------------- */
   function falte(zeile) {
@@ -693,7 +854,7 @@
     lauf = { punkte: 0, rest: SPIEL.DAUER, gespawnt: 0, geplatzt: 0, weggesprengt: 0, vasco: 0, stufe: 0, t0: performance.now() };
     feld.classList.toggle('ruhig', reduziert());
     feld.textContent = '';
-    $('spiel-intro').hidden = true; $('hud').hidden = false; feld.hidden = false;
+    $('spiel-intro').hidden = true; $('hud').hidden = false; feld.hidden = false; fuss(); reserviere();
     hudAktualisieren();
     feld.focus({ preventScroll: true });
     lauf.uhr = setInterval(() => {
@@ -712,17 +873,15 @@
     if (!lauf) return;
     const l = lauf; lauf = null;
     clearInterval(l.uhr); clearTimeout(l.spawn);
-    feld.textContent = '';
-    if (l.punkte > 0) KK.punkteSpeichern({ name: spielerName().vorname, punkte: l.punkte }).catch((e) => { abbruchFehler = t('erg.abbruch', { fehler: mundart(e.message) }); });
+    feld.textContent = ''; fuss();
+    if (l.punkte > 0) KK.punkteSpeichern({ name: spielerName().vorname, punkte: l.punkte, geraet: KK.geraet() }).catch((e) => { abbruchFehler = t('erg.abbruch', { fehler: mundart(e.message) }); });
   }
+  /* Kopf der Rangliste (Runde 3): ein Satz mit der Punktzahl in einer Schriftgrösse, die Zahl in der Signalfarbe. Kein Urteil mehr («Starki Rundi»). */
   function ergebnisTexte() {
     const letztes = stand.letzte;
     if (!letztes) return;
-    const { grund, punkte } = letztes;
-    $('erg-text').textContent = grund === 'max' ? t('erg.max', { max: SPIEL.MAX_RUNDE })
-      : punkte === 0 ? t('erg.null')
-      : punkte >= 40 ? t('erg.stark') : t('erg.gut');
-    $('ergebnis-titel').textContent = grund === 'max' ? t('erg.titelMax') : t('erg.titel');
+    const teile = t('erg.satz').split('{n}');
+    $('erg-vor').textContent = teile[0]; $('erg-zahl').textContent = String(letztes.punkte); $('erg-nach').textContent = teile[1] || '';
   }
   async function spielEnde(grund) {
     if (!lauf) return;
@@ -732,7 +891,7 @@
     $('hud').hidden = true; feld.hidden = true;
     $('hud-balken').value = SPIEL.DAUER;
     let fehler = '';
-    try { await KK.punkteSpeichern({ name: spielerName().vorname, punkte: l.punkte }); } catch (e) { fehler = mundart(e.message); }
+    try { await KK.punkteSpeichern({ name: spielerName().vorname, punkte: l.punkte, geraet: KK.geraet() }); } catch (e) { fehler = mundart(e.message); }
     stand.gespielt = true;
     stand.letzte = { grund, punkte: l.punkte, fehler: [abbruchFehler, fehler ? t('erg.nichtGespeichert', { fehler }) : ''].filter(Boolean).join(' ') };
     abbruchFehler = '';
@@ -765,6 +924,9 @@
       ol.appendChild(li);
     });
     if (!alle.length) { const li = document.createElement('li'); li.textContent = t('rang.leer'); ol.appendChild(li); }
+    /* Platz 1 (Vasco 2026-12-02): nur gegen die echte Rangliste, nie gegen die Beispiele der Vorschau; nur für die eigene, gespeicherte Runde vor der Frist. */
+    const l1 = stand.letzte, top = liste[0];
+    $('erg-erster').hidden = !(l1 && l1.punkte > 0 && !l1.fehler && !fristVorbei() && top && schluessel(String(top.name)) === ich && Number(top.punkte) === l1.punkte);
     rangHinweis();
     $('rang').hidden = false;
     /* Die eigene Runde steht sichtbar im Bereich, auch wenn sie weiter unten liegt. */
@@ -778,7 +940,7 @@
   async function zeigeRangBild() {
     const l = stand.letzte;
     $('ergebnis').hidden = !l;
-    if (l) { $('erg-zahl').textContent = '0'; zaehle($('erg-zahl'), l.punkte, 700); ergebnisTexte(); $('erg-fehler').textContent = l.fehler || ''; }
+    ergebnisTexte(); fristTexte(); $('erg-fehler').textContent = l ? l.fehler || '' : '';
     $('rang').hidden = false; rangHinweis();
     await zeigeRang();
     if (idx !== BILD.rang) return;
@@ -786,15 +948,30 @@
     bilder[BILD.rang].scrollTop = 0;
     if (l && l.punkte > 0 && !l.fehler && !l.gefeiert) { l.gefeiert = true; feiern(l.punkte >= 40 ? 'gross' : 'klein', $('ergebnis')); }
   }
-  /* Das Spiel startet nach einem kurzen Intro von selbst; danach folgt die Rangliste. Wer überspringt, kommt direkt dorthin. */
+  /* Frist des Preises (Runde 3, Punkt 14, Vasco 2026-12-01): Runden bis 28. Januar 2027, 23:59 zählen (KK.fristVorbei, bei jedem Aufruf gegen die Uhr geprüft).
+     Die Frist steht klein auf der Einleitung und bei der Rangliste. Danach sagt dieselbe Zeile, dass die Rangliste zu ist, und das Versprechen verschwindet von der Einleitung;
+     das Spiel bleibt spielbar, daten.js speichert die Runde nicht mehr. */
+  const fristVorbei = () => !!(KK.fristVorbei && KK.fristVorbei());
+  function fristTexte() {
+    const zu = fristVorbei(), text = t(zu ? 'frist.vorbei' : 'frist.gilt');
+    $('intro-frist').textContent = text;
+    /* Vasco 2026-12-02: «dieser satz entfernen» (Frist bei der Rangliste); nach der Frist steht dort weiter, dass die Rangliste zu ist. */
+    $('rang-frist').textContent = zu ? text : ''; $('rang-frist').hidden = !zu;
+    document.querySelector('.intro__preis').hidden = zu;
+    story.classList.toggle('frist-vorbei', zu);
+  }
+  /* Zuerst die Einleitung mit «Abgmacht» in der Mitte der Seite; die Runde startet erst auf diesen Knopf (Vasco 2026-11-30). Die Einleitung lässt sich nicht überspringen (Runde 3).
+     «Nomal spiele» startet die Runde ohne die Einleitung. */
   function zeigeSpielStart() {
     spielAbbrechen();
     stand.letzte = null;
-    feld.hidden = true; $('hud').hidden = true; $('spiel-intro').hidden = true;
+    feld.hidden = true; $('hud').hidden = true;
+    fristTexte();
     $('spiel-intro').hidden = false;
-    setTimeout(() => { if (idx === BILD.spiel && !lauf) spielStarten(); }, reduziert() ? 1500 : SPIEL.INTRO_MS);
   }
-  $('nochmal').addEventListener('click', () => zeige(BILD.spiel));
+  $('abgmacht').addEventListener('click', () => { if (idx === BILD.spiel && !lauf) spielStarten(); });
+  const nomal = () => { zeige(BILD.spiel); spielStarten(); };
+  $('nochmal').addEventListener('click', nomal);
   /* Tastatur: Enter oder Leertaste platzt den untersten Ballon. */
   feld.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Enter' && ev.key !== ' ') return;
@@ -821,57 +998,22 @@
   };
 
   /* ---------------- Bild 8: Schluss ---------------- */
-  /* Schluss: zuerst abschicken (A), danach Kalender und Zahl der Personen (B). Erst das Abschicken speichert die Zusage. */
-  function schlussTexte() { /* auch bei Sprachwechsel und beim Messen aller Sprachen */
-    /* Nur die Liste, wer mitkommt: zuerst der eigene Name, dann die eingetragenen Begleiter (textContent, nie innerHTML). */
-    const ul = $('mitliste'); ul.textContent = '';
-    [stand.vorname || t('schluss.du'), ...stand.begleitung].forEach((n, i) => { const li = document.createElement('li'); if (i === 0) li.className = 'mitliste__ich'; li.textContent = n; ul.appendChild(li); });
-    $('niemand').hidden = stand.begleitung.length > 0; /* niemand eingetragen: Nachfrage mit «Person hinzuefüege» */
-  }
-  function zeigeSchluss() {
-    const fertig = stand.zugesagt;
-    $('schluss-a').hidden = fertig; $('schluss-b').hidden = !fertig;
-    if (fertig) { schlussListe(); return; }
-    schlussTexte();
-    $('senden-fehler').textContent = '';
-  }
-  /* «Person hinzuefüege»: zurück zur Teilnahme, in das Feld für die nächste Person (ein leeres Feld, sonst ein neues). Alles im selben
-     Klick, ohne Warten, damit der Fokus (und auf dem Handy die Tastatur) dem Tipp folgt. */
-  $('person-dazu').addEventListener('click', () => {
-    zeige(BILD.teil, false); zumSchluss = true;
-    const leer = felder.find((f) => !f.input.value.trim());
-    if (leer) leer.input.focus();
-    else if (felder.length < MAX) feldBauen('', true);
-    else $('mehr').focus();
-  });
-  $('senden').addEventListener('click', async () => {
-    const knopf = $('senden'); knopf.disabled = true; $('senden-fehler').textContent = '';
-    const id = KK.geraet();
-    try {
-      /* Ein Weg lokal und live: dasselbe Gerät ersetzt seine Zusage (neueste Zeile zählt), es entsteht keine zweite. */
-      await KK.zusageSpeichern({ geraet: id, name: stand.vorname, begleitung: stand.begleitung, sprache: T.sprache() });
-    } catch (e) { $('senden-fehler').textContent = mundart(e.message); knopf.disabled = false; return; }
-    knopf.disabled = false;
-    if (stand.gesendet && stand.gesendet.vorname !== stand.vorname) KK.zugesagt.entfernen(stand.gesendet.vorname);
-    stand.gesendet = { vorname: stand.vorname, begleitung: stand.begleitung.slice(), id };
-    stand.direkt = true; /* in dieser Sitzung abgeschickt: «Witer» von der Teilnahme geht danach direkt zum Schluss */
-    stand.zugesagt = true; KK.zugesagt.setzen(stand.vorname, stand.personen, stand.begleitung, stand.gesendet.id);
-    $('schluss-a').hidden = true; $('schluss-b').hidden = false; $('s8').scrollTop = 0;
-    fuss(); reserviere();
-    schlussListe(); $('t8b').focus({ preventScroll: true });
-    feiern('gross', $('tafel-kopf')); ballone(8);
-  });
+  /* Die Zusage ist schon gespeichert (Teilnahme). Der Schluss dankt, zeigt das Billett (plakat.js), den Kalender und die Zahl der Personen. */
+  function zeigeSchluss() { schlussListe(); }
+  $('aendern').addEventListener('click', () => { vomSchluss = true; zeige(BILD.teil); });
   /* Nur die Zahl der Personen (Zusagen plus Begleiter); Namen zeigt die Seite nicht. */
   let letztePersonen = null;
+  /* «Danke, <Name>, für dini Aamäldig.» (Vasco 2026-12-01); ohne Namen derselbe Satz ohne Anrede. */
+  function merci() { const n = (stand.gesendet && stand.gesendet.vorname) || stand.vorname; return n ? t('schluss.merci', { name: n }) : t('schluss.merci0'); }
   async function schlussListe() {
-    $('schluss-merci').textContent = t('schluss.merci', { name: stand.vorname || t('schluss.du') });
+    $('schluss-merci').textContent = merci();
     let personen = 0, fehler = '';
     try { personen = await KK.personenZaehlen(); } catch (e) { fehler = mundart(e.message); }
     letztePersonen = personen; $('tafel-text').textContent = t(personen === 1 ? 'tafel.eine' : 'tafel.viele');
     $('tafel-hinweis').textContent = fehler;
-    zaehle($('tafel-zahl'), personen, 900);
+    $('tafel-zahl').textContent = String(personen);
   }
-  $('nomal-spiele').addEventListener('click', () => zeige(BILD.spiel));
+  $('nomal-spiele').addEventListener('click', nomal);
   /* Wiitersäge: Link kopieren und WhatsApp mit Link und kurzer Nachricht öffnen. */
   $('wiitersaege').addEventListener('click', () => {
     const url = T.adresse();
@@ -880,41 +1022,66 @@
     window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
   });
 
-  /* ---------------- Käsekick: Karussell läuft von selbst (Marquee) ---------------- */
+  /* ---------------- Käsekick: die Fotos laufen von selbst (Runde 11, neu gebaut) ----------------
+     Vorher verschob eine WAAPI-Animation auf transform einen breiten Zug in der Bahn. WebKit am iPhone malte dann nur das erste Bild; alles rechts von etwa 1030 Gerätepixeln blieb leer
+     (Vasco am echten iPhone, nachgestellt in Playwright WebKit). Jetzt gibt es kein transform und keine Kopien: die Bahn ist ein natürlicher waagrechter Scroll mit scroll-snap.
+     Alle 3 s geht sie mit scrollTo({behavior:'smooth'}) ein Bild weiter, am Ende springt sie zum Anfang. Fasst jemand die Bahn an (Finger, Rad, Tastatur, Maus darüber),
+     pausiert das Weiterblättern 5 s. Während ein Finger oder Schwung die Bahn bewegt, schreibt das Skript nie scrollLeft.
+     Alle Bilder laden sofort (loading="eager", decoding="async"). Bei prefers-reduced-motion läuft nichts von selbst; Wischen und Antippen bleiben. */
   (function marquee() {
-    const bahn = $('folge-bahn'), folge = $('folge');
-    if (!bahn) return;
-    const orig = Array.from(bahn.querySelectorAll('.bilderfolge__bild'));
-    orig.slice(0, 3).forEach((f, i) => {
-      const k = f.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.removeAttribute('data-aktiv'); k.dataset.klon = '1';
-      const im = k.querySelector('img'); if (im) im.setAttribute('alt', '');
-      /* Die Wiederholung am Ende ist kein eigenes Bild des Bildbetrachters: ein Tipp öffnet das Original. */
-      const kb = k.querySelector('button'); if (kb) { kb.removeAttribute('data-bild'); kb.removeAttribute('data-ta-data-titel'); kb.tabIndex = -1; kb.addEventListener('click', () => f.querySelector('button').click()); }
-      bahn.appendChild(k);
+    const bahn = $('folge-bahn'), zug = $('folge-zug');
+    if (!bahn || !zug) return;
+    const PAUSE = 5000; /* ms Pause nach einer Berührung */
+    const bilder = Array.from(zug.querySelectorAll('.bilderfolge__bild'));
+    bilder.forEach((f) => {
+      const im = f.querySelector('img'); if (!im) return;
+      im.loading = 'eager'; im.decoding = 'async';
+      if (!im.getAttribute('src') && im.dataset.src) im.src = im.dataset.src;
     });
-    let pause = false, letzte = 0, lauf = false;
-    const stopp = () => { pause = true; };
-    ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach((e) => bahn.addEventListener(e, stopp, { passive: true }));
-    folge.querySelectorAll('.bilderfolge__steuer button').forEach((b) => b.addEventListener('click', stopp));
-    bahn.addEventListener('pointerenter', stopp); /* Maus darüber: anhalten */
-    bahn.addEventListener('pointerleave', () => { if (!bahn.contains(document.activeElement)) pause = false; });
-    let pos = 0, bis = 0;
+    /* Vasco 2026-12-02: «gleichmässig durchlaufen in einer bestimmten Geschwindigkeit», kein Ruck alle 3 s. Die Bahn gleitet mit TEMPO px/s (requestAnimationFrame,
+       Stand als Kommazahl, weil Safari scrollLeft auf ganze Pixel rundet); am Ende springt sie an den Anfang. Ohne scroll-snap, sonst zieht Safari am iPhone zurück. */
+    const TEMPO = 28;
+    let takt = 0, bis = 0, an = false, pos = 0, zuletzt = 0;
+    const maxLinks = () => Math.max(0, bahn.scrollWidth - bahn.clientWidth);
     function schritt(t) {
-      if (!lauf) return;
-      if (t < bis) { letzte = t; requestAnimationFrame(schritt); return; } /* erstes Bild bleibt kurz stehen */
-      if (!pause && !reduziert() && idx === BILD.kaese && letzte) {
-        const breite = orig.reduce((s, f) => s + f.offsetWidth, 0) + orig.length * parseFloat(getComputedStyle(bahn).columnGap || 0);
-        if (Math.abs(bahn.scrollLeft - pos) > 2) pos = bahn.scrollLeft; /* Wisch von Hand: von dort weiter */
-        pos += (t - letzte) * 0.075; /* Kommastellen merken, weil manche Browser scrollLeft ganzzahlig runden */
-        if (breite && pos >= breite) pos -= breite;
+      takt = 0;
+      if (!an || idx !== BILD.kaese || reduziert() || document.querySelector('dialog[open]')) return;
+      const dt = zuletzt ? Math.min(100, t - zuletzt) : 0; zuletzt = t;
+      if (Date.now() >= bis) {
+        if (Math.abs(bahn.scrollLeft - pos) > 2) pos = bahn.scrollLeft; /* jemand hat gewischt: dort weiterfahren */
+        pos += TEMPO * dt / 1000;
+        if (pos >= maxLinks() - 0.5) pos = 0;
         bahn.scrollLeft = pos;
       }
-      letzte = t; requestAnimationFrame(schritt);
+      takt = requestAnimationFrame(schritt);
     }
+    const pause = () => { bis = Date.now() + PAUSE; };
+    ['pointerdown', 'touchstart', 'touchmove', 'wheel', 'focusin', 'keydown'].forEach((e) => bahn.addEventListener(e, pause, { passive: true }));
+    ['touchend', 'pointerup', 'pointercancel', 'touchcancel'].forEach((e) => bahn.addEventListener(e, pause, { passive: true }));
+    bahn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pause(); });
+    bahn.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') pause(); }, { passive: true });
     bahn.dataset.marquee = '1';
-    window.__marquee = { start() { lauf = true; letzte = 0; pause = false; requestAnimationFrame(schritt); }, stopp() { lauf = false; }, neu() { pos = 0; bahn.scrollLeft = 0; letzte = 0; pause = false; bis = performance.now() + 2600; }, bahn };
-    window.__marquee.start();
+    window.__marquee = {
+      bahn,
+      laeuft: () => an && !!takt,
+      start() { an = true; pos = bahn.scrollLeft; zuletzt = 0; if (!reduziert() && !takt) takt = requestAnimationFrame(schritt); },
+      stopp() { an = false; cancelAnimationFrame(takt); takt = 0; },
+      neu() { bahn.scrollTo({ left: 0, behavior: 'auto' }); bis = 0; this.stopp(); this.start(); } /* Käsekick erscheint: von vorn */
+    };
+    if (idx === BILD.kaese) window.__marquee.start();
   })();
+
+  /* «Meh Infos» (Runde 11, Vasco: «Wenn man auf mehr infos klickt, muss sich die seite nach unten scrollen»): nach dem Öffnen scrollt die Seite so weit, dass der ganze Inhalt sichtbar ist.
+     Weich, mit reduzierter Bewegung ohne Gleiten. Beim Schliessen geschieht nichts. */
+  /* Vasco 2026-12-02: «So gaht's und was dä Priis isch» scrollt beim Öffnen genauso nach unten. */
+  ['meh', 'regeln'].forEach((id) => (function mehInfos() {
+    const d = $(id); if (!d) return;
+    d.addEventListener('toggle', () => {
+      if (!d.open) return;
+      const liste = d.querySelector('.punkte') || d;
+      requestAnimationFrame(() => requestAnimationFrame(() => liste.scrollIntoView({ block: 'nearest', behavior: reduziert() ? 'auto' : 'smooth' })));
+    });
+  })());
 
   /* ---------------- Bildbetrachter (Lichtkasten aus dem Brand System, Skript kern/system/fenster-lichtkasten.js) ----------------
      Das Skript des Systems blättert mit Pfeilen und Pfeiltasten, schliesst mit X, Esc und Tipp daneben (closedby="any") und hält den Fokus
@@ -936,10 +1103,12 @@
       const ziel = ausloeser || document.querySelector('#folge [data-bild]');
       if (ziel) {
         const fig = ziel.closest('.bilderfolge__bild'), bahn = $('folge-bahn');
-        if (fig) { bahn.style.scrollBehavior = 'auto'; bahn.scrollLeft = Math.max(0, fig.offsetLeft - bahn.offsetLeft - 12); bahn.style.scrollBehavior = ''; }
+        /* Das zuletzt gesehene Bild steht in der Mitte der Bahn (die Bahn stand still, der Betrachter war offen). */
         ziel.focus({ preventScroll: true });
+        if (fig) { const r = fig.getBoundingClientRect(), m = bahn.getBoundingClientRect(); bahn.scrollTo({ left: Math.max(0, bahn.scrollLeft + (r.left + r.width / 2) - (m.left + m.width / 2)), behavior: 'auto' }); }
+        /* Mit Tastaturfokus oder bei reduzierter Bewegung bleibt die Bahn stehen, sonst blättert sie weiter. */
+        if (window.__marquee) { if (reduziert() || ziel.matches(':focus-visible')) window.__marquee.stopp(); else window.__marquee.start(); }
       }
-      if (window.__marquee) { window.__marquee.start(); }
     });
     /* Wischen: waagrecht blättert, nach unten schliesst. touch-action steht in story.css auf none, damit kein Zoom und kein Rollen dazwischenfunkt. */
     const buehne = kasten.querySelector('.lichtkasten__buehne');
@@ -953,80 +1122,112 @@
     buehne.addEventListener('pointercancel', () => { start = null; });
   })();
 
-  /* Desktop: nur der QR-Code der aktuellen Adresse, lokal erzeugt (vendor/qrcode-generator). */
+  /* Desktop: neben der Seite im Handyformat steht der QR-Code der aktuellen Adresse, lokal erzeugt (vendor/qrcode-generator). Die Adresse trägt nie Eingaben (kein Name, keine E-Mail). */
+  const qrAdresse = () => new URL(T.adresse()).href;
   (function qr() {
     if (!document.documentElement.classList.contains('desktop')) return;
-    const adresse = T.adresse();
+    const adresse = qrAdresse();
     const q = window.qrcode(0, 'M'); q.addData(adresse); q.make();
     const n = q.getModuleCount(), rand = 2; let d = '';
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (c + rand) + ' ' + (r + rand) + 'h1v1h-1z';
-    $('qr-bild').innerHTML = '<svg viewBox="0 0 ' + (n + 2 * rand) + ' ' + (n + 2 * rand) + '" shape-rendering="crispEdges" aria-hidden="true"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#1c2832"/></svg>';
+    $('qr-bild').innerHTML = '<svg viewBox="0 0 ' + (n + 2 * rand) + ' ' + (n + 2 * rand) + '" shape-rendering="crispEdges" aria-hidden="true"><rect width="100%" height="100%" fill="' + (farbe('--k12-creme') || '#F4EDE1') + '"/><path d="' + d + '" fill="' + (farbe('--k12-tinte') || '#121212') + '"/></svg>'; /* QR in den Farben der Palette */
     $('qr-adresse').textContent = adresse;
   })();
 
   /* ---------------- Sprache ---------------- */
   /* Setzt alle Texte, auch die per Skript gesetzten, in der gewählten Sprache neu. */
   function sprachtexte() {
-    T.anwenden(); googleLink();
+    T.anwenden(); googleLink(); fristTexte();
+    if (absageGesendet) $('absage-danke').textContent = t('absage.danke', { name: absageGesendet });
     if (vonName) $('von').textContent = t('von', { name: vonName });
     $('nein-text').textContent = t(aufgegeben ? 'zusage.nein2' : 'zusage.nein');
-    $('schluss-merci').textContent = t('schluss.merci', { name: stand.vorname || t('schluss.du') });
+    $('schluss-merci').textContent = merci();
     document.querySelectorAll('#sprachwahl button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sprache === T.sprache())));
     felder.forEach((f) => f.rest());
-    if (idx === BILD.schluss && !stand.zugesagt) schlussTexte();
-    const qa = $('qr-adresse'); if (qa.textContent) qa.textContent = T.adresse();
+    const qa = $('qr-adresse'); if (qa.textContent) qa.textContent = qrAdresse();
     ergebnisTexte();
     if (letztePersonen !== null) $('tafel-text').textContent = t(letztePersonen === 1 ? 'tafel.eine' : 'tafel.viele');
     if (!$('rang').hidden) rangHinweis();
-    if (idx === BILD.teil) aktualisiereBegleitung(false);
+    if (idx === BILD.teil) { aktualisiereBegleitung(false); emailStand(); ['vorname', 'email'].forEach((f) => { if ($(f).hasAttribute('aria-invalid')) feldFehler(f, f === 'vorname' ? 'name-fehler' : 'email-fehler', (f === 'vorname' ? pruefeVorname : pruefeEmail)($(f).value)); }); }
+    if (window.__billett) window.__billett();
+    passe();
   }
+  /* Titel über die volle Breite (Vasco 2026-11-30: «der Titel geht von links bis ganz nach rechts»): jede Zeile .fit__zeile bekommt die Schriftgrösse,
+     bei der sie die Breite ihres Titels genau füllt, höchstens --fit-max (rem). Läuft nach jedem Textwechsel, und ein ResizeObserver ruft es,
+     sobald ein Titel sichtbar wird oder seine Breite ändert. */
+  function passe(wurzel) {
+    const schon = story.classList.contains('misst'); story.classList.add('misst');
+    (wurzel ? [wurzel] : Array.from(document.querySelectorAll('.fit'))).forEach((f) => {
+      const breite = f.clientWidth; if (!breite) return;
+      const cs = getComputedStyle(f), rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const max = (parseFloat(cs.getPropertyValue('--fit-max')) || 99) * rem, min = (parseFloat(cs.getPropertyValue('--fit-min')) || 1) * rem;
+      if (f.classList.contains('fit--unter')) { /* Unterzeile: höchstens 60 % der Grösse, bei der der Anfang («Das isch es öffentlichs») die Breite füllt, und so klein, dass der ganze Satz in zwei Zeilen passt (Faktor 1.8 der Breite) */
+        const z1 = f.querySelector('.fit__zeile'); f.style.whiteSpace = 'nowrap'; f.style.textWrap = 'nowrap'; f.style.fontSize = '100px'; const ein = Array.from(f.querySelectorAll('.fit__zeile, a')); ein.forEach((e) => { e.style.whiteSpace = 'nowrap'; });
+        const w1 = z1.getBoundingClientRect().width;
+        const ganz = Array.from(f.childNodes).reduce((a, n) => { const r = document.createRange(); r.selectNodeContents(n); return a + r.getBoundingClientRect().width; }, 0); f.style.whiteSpace = ''; f.style.textWrap = ''; ein.forEach((e) => { e.style.whiteSpace = ''; });
+        f.style.fontSize = w1 ? (Math.floor(Math.max(min, Math.min(max, 100 * breite / w1 * 0.6, ganz ? 100 * breite * 1.8 / ganz : 99)) * 10) / 10) + 'px' : '';
+        return;
+      }
+      f.querySelectorAll('.fit__zeile').forEach((z) => {
+        z.style.fontSize = '100px';
+        const w = z.getBoundingClientRect().width; if (!w) { z.style.fontSize = ''; return; }
+        const gr = Math.max(min, Math.min(max, 100 * breite / w));
+        z.style.fontSize = (Math.floor(gr * 10) / 10) + 'px';
+        /* zweiter Schritt: die Breite wächst nicht ganz gleichmässig mit der Grösse, darum einmal nachstellen */
+        const w2 = z.getBoundingClientRect().width;
+        if (w2 && gr < max && gr > min && Math.abs(w2 - breite) > 1) z.style.fontSize = (Math.floor(Math.max(min, Math.min(max, gr * breite / w2)) * 10) / 10) + 'px';
+        /* nie breiter als der Titel (Punkt 17: Bricolage Grotesque läuft bei 320 px sonst 1 bis 2 px über): bis zu drei Mal um das Verhältnis kleiner stellen */
+        for (let n = 0; n < 3; n++) { const w3 = z.getBoundingClientRect().width, jetzt = parseFloat(z.style.fontSize); if (!w3 || w3 <= breite + 0.2 || jetzt <= min) break; z.style.fontSize = (Math.floor(Math.max(min, jetzt * breite / w3) * 10) / 10) + 'px'; }
+      });
+    });
+    if (!schon) { void story.offsetHeight; story.classList.remove('misst'); }
+  }
+  /* Nur wenn sich die Breite geändert hat, und erst im nächsten Bild: so meldet der Browser keine «ResizeObserver loop» (die Höhe des Titels ändert sich durch das Anpassen selbst). */
+  if (window.ResizeObserver) {
+    const breiten = new WeakMap();
+    const ro = new ResizeObserver((l) => l.forEach((e) => { const b = Math.round(e.contentRect.width); if (breiten.get(e.target) === b) return; breiten.set(e.target, b); requestAnimationFrame(() => passe(e.target)); }));
+    document.querySelectorAll('.fit').forEach((f) => ro.observe(f));
+  }
+  window.__passe = passe;
   /* Gleiche Höhe in allen Sprachen: Jeder Textblock und jeder Knopf des sichtbaren Bildes (samt Kopf und Fuss) bekommt die
      grösste Höhe (Knöpfe auch die grösste Breite) der drei Sprachen als Mindestmass. Gemessen wird im selben Bild ohne
      Zwischenbild, darum sieht man nichts davon, und der Sprachwechsel verschiebt danach nichts mehr. */
   const MESS = 'h1, h2, h3, p, li, summary, .btn, label, .titel-start > span, .titel--wo > span, .szene__text > *';
-  const BREIT = '.btn, summary, .ergebnis__zahl'; /* diese Blöcke bekommen auch die grösste Breite der drei Sprachen als Mindestmass */
+  const BREIT = '.btn, summary'; /* diese Blöcke bekommen auch die grösste Breite der drei Sprachen als Mindestmass */
   function reserviere() {
     const bild = !$('absage').hidden ? $('absage') : bilder[idx];
     const wurzeln = [document.querySelector('.story__kopf'), bild, document.querySelector('.story__fuss')];
     const els = [];
-    wurzeln.forEach((w) => w.querySelectorAll(MESS).forEach((e) => { if (!e.closest('svg, .spielfeld, .ballone, .tisch, [hidden], .rangliste') && getComputedStyle(e).display !== 'inline') els.push(e); }));
+    wurzeln.forEach((w) => w.querySelectorAll(MESS).forEach((e) => { if (!e.closest('svg, .spielfeld, .ballone, .tisch, [hidden], .rangliste, .punkte, .plan, .fit--unter') && getComputedStyle(e).display !== 'inline') els.push(e); })); /* .punkte («Meh Infos») und .plan (De Abig) bleiben aus: reservierte Höhen der längsten Sprache machten die Zeilenabstände ungleich (Vasco 2026-12-01) */
     els.forEach((e) => { e.style.minHeight = ''; if (e.matches(BREIT)) e.style.minWidth = ''; });
     const h = new Map(els.map((e) => [e, 0])), w = new Map(els.map((e) => [e, 0]));
     const aktuell = T.sprache(), nat = new Map();
     story.setAttribute('aria-busy', 'true'); /* Vorleseprogramme überspringen die Messung */
+    story.classList.add('misst'); /* ohne Übergänge messen: bei reduzierter Bewegung setzt der Kern auf alles einen Übergang von 0.00001 s, und im selben Bild gälte noch die alte Höhe */
+    void story.offsetHeight;
     T.SPRACHEN.forEach((l) => {
       T.probeweise(l); sprachtexte();
       els.forEach((e) => { const k = e.matches(BREIT); const r = e.getBoundingClientRect(); /* Knöpfe ohne Transform messen (Druck, Puls skalieren den Rahmen) */ const hh = k ? e.offsetHeight : r.height; if (l === 'gsw') nat.set(e, hh); h.set(e, Math.max(h.get(e), hh)); w.set(e, Math.max(w.get(e), k ? e.offsetWidth : r.width)); });
     });
     T.probeweise(aktuell); sprachtexte();
+    story.classList.add('misst');
     story.removeAttribute('aria-busy');
     window.__leer = els.filter((e) => !e.matches(BREIT) && !e.closest('details:not([open])') && h.get(e) - nat.get(e) > 10).map((e) => ({ n: (e.id || e.className || e.tagName) + ':' + e.textContent.trim().slice(0, 26), gsw: Math.round(nat.get(e)), max: Math.round(h.get(e)) }));
     els.forEach((e) => { e.style.minHeight = h.get(e) + 'px'; if (e.matches(BREIT)) e.style.minWidth = w.get(e) + 'px'; });
+    void story.offsetHeight; story.classList.remove('misst');
   }
   window.__reserviere = reserviere;
   document.querySelectorAll('#sprachwahl button').forEach((b) => b.addEventListener('click', () => {
     T.waehlen(b.dataset.sprache); sprachtexte();
     $('spruch').textContent = '';
-    if (idx === BILD.schluss && !stand.zugesagt) zeigeSchluss();
     if (idx === BILD.rang) zeigeRang();
   }));
   let resizeT = 0;
   window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(reserviere, 150); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => reserviere());
 
-  /* Beim Start: Knall mit Ballonen und Konfetti, dann erscheint das Foto. */
+  /* Beim Start: Knall mit Ballonen und Konfetti über der Startseite. */
   sprachtexte();
   zeige(0, false);
   startKnall();
-  /* Der Start ist ein Umschlag (umschlag-k5.js); nach dem Öffnen feiert die Seite dezent: wenig Konfetti von den Seiten, drei Ballone. */
-  window.__startFeier = () => {
-    if (reduziert()) return;
-    konfetti().then((c) => {
-      if (!c) return;
-      const farben = bunt();
-      c({ particleCount: 30, angle: 60, spread: 55, startVelocity: 40, origin: { x: 0, y: 0.75 }, colors: farben, scalar: .8, disableForReducedMotion: true });
-      c({ particleCount: 30, angle: 120, spread: 55, startVelocity: 40, origin: { x: 1, y: 0.75 }, colors: farben, scalar: .8, disableForReducedMotion: true });
-    });
-    for (let i = 0; i < 3; i++) setTimeout(() => ballon({ auto: true, dauer: zwischen(1.6, 2.2), hoehe: zwischen(0.5, 0.8) }), i * 260);
-  };
 })();
