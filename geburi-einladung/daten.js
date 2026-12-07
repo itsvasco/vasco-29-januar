@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const GRENZEN = { MAX_RUNDE: 400, SPERRE_MS: 10000, MAX_RUNDEN: 30, NAME: 40, BEGLEITUNG: 30, BEGLEITER_NAME: 30, VON: 40, JE_NAME: 1, EMAIL: 254 };
+  const GRENZEN = { MAX_RUNDE: 400, SPERRE_MS: 10000, NAME: 40, BEGLEITUNG: 30, BEGLEITER_NAME: 30, VON: 40, JE_NAME: 1, EMAIL: 254 };
   /* E-Mail wie die geplante Datenbankregel: kein @, kein Leerraum und kein Steuerzeichen in den drei Teilen, ein Punkt nach dem @. */
   const EMAIL = /^[^@\s\u0000-\u001f\u007f]+@[^@\s\u0000-\u001f\u007f]+\.[^@\s\u0000-\u001f\u007f]+$/;
   const emailGueltig = (w) => typeof w === 'string' && w.trim().length <= GRENZEN.EMAIL && EMAIL.test(w.trim());
@@ -76,7 +76,6 @@
       if (fristVorbei()) return { gezaehlt: false }; /* nach der Frist zählt die Rangliste keine neue Runde mehr */
       const alle = lies(K.runden, []);
       const meine = alle.filter((r) => norm(r.name) === norm(n));
-      if (meine.length >= GRENZEN.MAX_RUNDEN) throw new Error('Für diesen Namen sind schon genug Runden gespeichert.');
       const letzte = meine.reduce((m, r) => Math.max(m, r.t), 0);
       if (Date.now() - letzte < GRENZEN.SPERRE_MS) throw new Error('Das ging zu schnell. Bitte kurz warten und nochmals versuchen.');
       alle.push({ name: n, punkte: p, t: Date.now(), geraet: g });

@@ -181,7 +181,6 @@ a 29 de janeiro em Zurique`); /* «in Züri» Vasco 2026-12-02 */ /* fester Umbr
 
   /* ---------- Fehlermeldungen der Datenbank (kommen hochdeutsch) ---------- */
   k('fe.schnell', `Z'schnäll gange. Wart churz und probier's nomal.`, `Too fast. Wait a moment and try again.`, `Demasiado depressa. Espera um pouco e tenta outra vez.`);
-  k('fe.runden', `Für dä Name sind scho gnueg Rundine gspeicheret.`, `Enough rounds are saved for this name.`, `Já há rondas suficientes para este nome.`);
   k('fe.eingabe', `D'Iigab stimmt nöd. Prüef Name, E-Mail und Begleitig.`, `The entry isn't valid. Check name, email and guests.`, `A entrada não é válida. Verifica o nome, o e-mail e os acompanhantes.`);
   k('fe.verbindung', `Kei Verbindig. Probier's nomal.`, `No connection. Try again.`, `Sem ligação. Tenta outra vez.`);
   k('fe.zuoft', `Du hesch d'Zuesag scho z'oft gänderet.`, `You've changed your reply too many times.`, `Já alteraste a resposta demasiadas vezes.`);

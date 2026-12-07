@@ -60,7 +60,6 @@
   /* Die Datenbank meldet Hochdeutsch; die Seite zeigt es in der gewählten Sprache. */
   const FEHLER = {
     'Das ging zu schnell. Bitte kurz warten und nochmals versuchen.': 'fe.schnell',
-    'Für diesen Namen sind schon genug Runden gespeichert.': 'fe.runden',
     'Die Eingabe ist ungültig (Name, Handy oder Begleitung prüfen).': 'fe.eingabe',
     'Die Eingabe ist ungültig (Name oder Begleitung prüfen).': 'fe.eingabe',
     'Die Eingabe ist ungültig (Name, E-Mail oder Begleitung prüfen).': 'fe.eingabe',

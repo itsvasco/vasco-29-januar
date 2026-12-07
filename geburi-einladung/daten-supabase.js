@@ -44,7 +44,6 @@ async function anfrage(pfad, optionen = {}) {
   if (/name_vergeben/.test(text)) throw new Error('Dieser Name ist schon vergeben.');
   if (/zu_schnell/.test(text)) throw new Error('Das ging zu schnell. Bitte kurz warten und nochmals versuchen.');
   if (/zu_viele.*Geraet/.test(text)) throw new Error('Diese Zusage wurde zu oft geändert.');
-  if (/zu_viele/.test(text)) throw new Error('Für diesen Namen sind schon genug Runden gespeichert.');
   if (/geraet_ungueltig/.test(text)) throw new Error('Gerätekennung fehlt oder ist ungültig.');
   if (/email_fehlt|zusagen_email/.test(text)) throw new Error('Die Eingabe ist ungültig (Name, E-Mail oder Begleitung prüfen).');
   if (/check constraint|23514|eingabe_ungueltig/.test(text)) throw new Error('Die Eingabe ist ungültig (Name oder Begleitung prüfen).');
