@@ -13,8 +13,8 @@
   const k = (s, g, e, p) => { D.gsw[s] = g; D.en[s] = e; D.pt[s] = p; };
 
   /* ---------- Seite, Kopf, Fuss ---------- */
-  k('titel', `De Vasco wird 35`, `Vasco turns 35`, `O Vasco faz 35 anos`);
-  k('beschreibung', `Ich fiire am 29. Januar 2027 min 35. Geburtstag. Chumm doch verbi.`, `I'm celebrating my 35th birthday on 29 January 2027. Come along.`, `Festejo os meus 35 anos a 29 de janeiro de 2027. Aparece.`);
+  k('titel', `Einladung: Vasco wird 35`, `Vasco turns 35`, `O Vasco faz 35 anos`);
+  k('beschreibung', `Vasco fiirt sin Geburtstag mit emene Töggeli-Turnier am legendäre Käsekick im TFCZ. Fritig, 29. Januar.`, `I'm celebrating my 35th birthday on 29 January 2027. Come along.`, `Festejo os meus 35 anos a 29 de janeiro de 2027. Aparece.`);
   k('zurueck', `Zrugg`, `Back`, `Voltar`);
   k('weiter', `Witer`, `Next`, `Seguinte`);
   k('kopf.datum', `29. Januar`, `29 January`, `29 de janeiro`);
