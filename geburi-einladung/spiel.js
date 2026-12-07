@@ -278,7 +278,7 @@
     story.classList.toggle('ja-gewaehlt', ja);
     b.classList.toggle('ruft', !b.disabled && idx === BILD.zusage && (ja || neinTor));
   }
-  function zeige(i, fokus) {
+  function zeige(i, fokus, still) {
     const alt = idx, altesBild = !$('absage').hidden ? $('absage') : bilder[idx];
     if (idx === BILD.spiel && i !== BILD.spiel) spielAbbrechen();
     idx = Math.max(0, Math.min(ANZAHL_BILDER - 1, i));
@@ -289,7 +289,7 @@
     story.classList.toggle('letztes', idx === ANZAHL_BILDER - 1);
     bilder[idx].scrollTop = 0;
     /* Gleiten wie in einer Präsentation: der neue Bildschirm kommt von der Seite, aus der man blättert (nur transform und opacity). Der Grund springt ohne Übergang. */
-    if (bilder[idx] !== altesBild && !reduziert()) {
+    if (bilder[idx] !== altesBild && !reduziert() && !still) {
       const b = bilder[idx]; b.classList.remove('gleitet-vor', 'gleitet-zurueck'); void b.offsetWidth; b.classList.add(idx < alt ? 'gleitet-zurueck' : 'gleitet-vor');
     }
     if (idx === BILD.teil) {
@@ -307,9 +307,10 @@
     aktualisiereWeiter();
     fuss();
     reserviere();
+    document.documentElement.classList.remove('direkt'); /* Direktstart: ab jetzt gilt das Bild, nicht mehr die Schutzregel im Kopf der Seite */
     if (fokus !== false) {
       const kopf = bilder[idx].querySelector('h1, h2');
-      if (kopf) { kopf.tabIndex = -1; kopf.focus({ preventScroll: true }); }
+      if (kopf) { kopf.tabIndex = -1; kopf.classList.toggle('fokus-still', !!still); kopf.focus({ preventScroll: true }); }
     }
   }
   bilder.concat($('absage')).forEach((b) => b.addEventListener('animationend', (e) => { if (e.target === b) b.classList.remove('gleitet-vor', 'gleitet-zurueck'); }));
@@ -1235,6 +1236,15 @@
 
   /* Beim Start: Knall mit Ballonen und Konfetti über der Startseite. */
   sprachtexte();
-  zeige(0, false);
-  startKnall();
+  /* Vasco 2026-12-07: «wenn die Leute dann wieder die Seite mal besuchen … sie müssen dann beim Ticket immer landen». Wer auf diesem Gerät eine Zusage gespeichert hat
+     (ladeEigene, kk12.zugesagt mit Id), landet direkt auf dem Schluss mit dem Billett, am normalen und am TFCZ-Link (F4: die gespeicherte Zusage samt Gutschein).
+     Ruhig (F1): kein Startknall, kein Gleiten, plakat.js druckt den Abriss nicht (window.__direktStart). Zrugg wie heute (F2), keine neue Datenbankabfrage (F3).
+     Wer abgesagt hat, nichts gespeichert hat oder mit Nei zurückgezogen hat, hat keine Id und startet bei s1 mit Knall. */
+  if (stand.gesendet && stand.gesendet.id) {
+    window.__direktStart = true; /* steht schon im Kopf der Seite (index.html), weil plakat.js vor diesem Block läuft, sobald daten-supabase.js erst nach dem Laden bereit ist */
+    zeige(BILD.schluss, true, true); /* still: kein Gleiten, kein Fokusrahmen am Titel (der Fokus bleibt für Vorleseprogramme, ohne Tipp wäre der Rahmen sonst immer da) */
+  } else {
+    zeige(0, false);
+    startKnall();
+  }
 })();

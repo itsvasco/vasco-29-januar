@@ -51,7 +51,8 @@
     }
   };
   if (abriss && schluss) {
-    let sichtbarVorher = false;
+    /* Direktstart (Vasco 2026-12-07): spiel.js hat die Seite gleich auf den Schluss gestellt, dann steht das Billett ohne Druck-Animation da. */
+    let sichtbarVorher = !!window.__direktStart;
     const pruefe = () => {
       const sichtbar = !schluss.hidden;
       if (sichtbar) fuelle();

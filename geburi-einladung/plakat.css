@@ -92,6 +92,8 @@ html, body, .story, .rahmen__bildschirm { background: var(--grund); color: var(-
 body { font-family: var(--font-ui); font-size: var(--s-grund); font-weight: 420; -webkit-font-smoothing: antialiased; }
 .story { isolation: isolate; }
 :focus-visible { outline: 3px solid var(--fokus); outline-offset: 3px; }
+/* Direktstart auf dem Billett (A-291.16, Vasco 2026-12-07, ruhig): der Titel bekommt den Fokus ohne Rahmen; er ist kein Bedienelement. */
+.fokus-still:focus-visible { outline: none; }
 
 /* ---------- Bühne: Handy zuerst, auch am Desktop ----------
    Schmal oder niedrig: die Seite füllt den Bildschirm. Breit und hoch (Tablet, Desktop): die Seite steht im Handyformat (390 px) auf dem dunklen Grund,

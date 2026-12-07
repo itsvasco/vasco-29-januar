@@ -35,6 +35,10 @@
 <link rel="stylesheet" href="kern/system/bausteine.css">
 <link rel="stylesheet" href="struktur.css">
 <link rel="stylesheet" href="plakat.css">
+<!-- Direktstart (A-291.16, Vasco 2026-12-07): Hat dieses Gerät eine Zusage gespeichert (kk12.zugesagt mit Id), bleibt s1 von Anfang an weg und s8 steht im ersten gemalten Bild;
+     spiel.js nimmt die Klasse beim Start wieder weg. __direktStart sagt plakat.js gleich, dass der Abriss nicht gedruckt wird (spiel.js wartet auf KKBereit, plakat.js läuft vorher). Liest nur den Gerätespeicher, wie daten.js eigene(). -->
+<script>(function(){try{var a=JSON.parse(localStorage.getItem("kk12.zugesagt")||"{}");for(var k in a){if(a[k]&&a[k].id){document.documentElement.classList.add("direkt");window.__direktStart=true;break;}}}catch(e){}})();</script>
+<style>html.direkt #s1{display:none}html.direkt .story__fuss{visibility:hidden}</style>
 <!-- Die ersten drei Fotos der Bahn laden früh: sie stehen da, sobald jemand zu Käsekick blättert (Runde 3). -->
 <link rel="preload" as="image" href="fotos/bahn-08.webp">
 <link rel="preload" as="image" href="fotos/bahn-02.webp?v=2">
@@ -399,5 +403,6 @@ am 29. Januar in Züri</p>
     <p class="qr__adresse hinweis" id="qr-adresse"></p>
   </div>
 </div>
+<script>if(document.documentElement.classList.contains("direkt")){document.getElementById("s1").hidden=true;document.getElementById("s8").hidden=false;}</script>
 </body>
 </html>
