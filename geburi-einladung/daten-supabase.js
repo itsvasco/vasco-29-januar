@@ -15,7 +15,7 @@
 //   punkteSpeichern({name, punkte, geraet?}) → {gezaehlt: true|false}; false nach der Frist 28.01.2027 23:59
 //     (Uhr der Datenbank). Danach stösst das Modul die Edge Function platz1-mail an (ohne Inhalt): sie sendet
 //     offene Mails an Personen, die Platz 1 verloren haben.
-//   rangliste()      Top 10 einzelner Runden [{name, punkte}], derselbe Name höchstens 3 Mal
+//   rangliste()      Top 10 einzelner Runden [{name, punkte}], je Name nur die beste Runde
 //   zusagenZaehlen() Zahl der Zusagen;  personenZaehlen() Zahl der Personen (Zusagen plus Begleiter)
 //   Namen sind öffentlich nur in der Rangliste. Zusagen und Absagen liest Vasco im Supabase-Dashboard
 //   (geburtstag.uebersicht, geburtstag.absagen_uebersicht).

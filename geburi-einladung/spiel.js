@@ -16,9 +16,9 @@
 
   /* ---------- Einstellungen (Vascos Entscheide 2026-11-17) ---------- */
   /* Schluss: nur die Zahl der Personen (personenZaehlen), keine Namen (Vasco 2026-11-17). */
-  /* Rangliste: einzelne Runden, beste zuerst, derselbe Name höchstens 3 Mal (Vasco 2026-11-18; lokal in daten.js, hier zusätzlich). */
+  /* Rangliste: einzelne Runden, beste zuerst, je Name nur die beste Runde (Vasco 2026-12-07; lokal in daten.js, hier zusätzlich). */
   const RANGLISTE_STELLEN = 10;
-  const JE_NAME = KK.GRENZEN.JE_NAME || 3;
+  const JE_NAME = KK.GRENZEN.JE_NAME || 1;
 
   const TERMIN = {
     get titel() { return t('ics.titel'); },
@@ -917,7 +917,7 @@
     const roh = liste.map((e) => ({ name: String(e.name), punkte: Number(e.punkte), beispiel: false }));
     if (!KK.live) BEISPIELE.forEach(([name, punkte]) => roh.push({ name, punkte, beispiel: true }));
     roh.sort((a, b) => b.punkte - a.punkte || (a.beispiel ? 1 : 0) - (b.beispiel ? 1 : 0));
-    /* Derselbe Name höchstens JE_NAME Mal (Vasco 2026-11-18). Die Datenbank filtert noch nicht, darum auch hier. */
+    /* Derselbe Name nur einmal (Vasco 2026-12-07); die Datenbank filtert auch, hier für ?daten=lokal. */
     const je = new Map();
     const alle = roh.filter((e) => { const k = schluessel(e.name), n = (je.get(k) || 0) + 1; je.set(k, n); return n <= JE_NAME; });
     const ich = schluessel(spielerName().vorname);

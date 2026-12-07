@@ -151,7 +151,7 @@ a 29 de janeiro em Zurique`); /* «in Züri» Vasco 2026-12-02 */ /* fester Umbr
   k('rang.leer', `No kei Rundi gspillt. Sei de Erscht.`, `No round played yet. Be the first.`, `Ainda ninguém jogou. Sê o primeiro.`);
   /* Vasco 2026-12-02: wer mit der eigenen Runde zuoberst steht, kriegt den Preis angekündigt (gilt erst, wenn es am 28. Januar so bleibt) */
   k('rang.erster', `*Platz 1!* Gratuliere, du bisch Erschte. Bliibsch det bis am 28. Januar um 23:59, zahl ich dir de *ganz Abig*. Jetzt heisst's: verteidige. Überholt dich öpper, schick ich dir es Mail.`, `*Number 1!* Congrats, you're in first place. Stay there until 28 January at 23:59 and the *whole evening* is on me. Now defend it. If someone overtakes you, I'll send you an email.`, `*Número 1!* Parabéns, estás em primeiro. Se ficares aí até 28 de janeiro às 23:59, pago-te a *noite toda*. Agora defende o lugar. Se alguém te ultrapassar, mando-te um e-mail.`);
-  k('rang.hinweis', `Jede Name stoht höchstens 3 Mal.`, `Each name appears at most 3 times.`, `Cada nome aparece no máximo 3 vezes.`);
+  k('rang.hinweis', `Jede Name staht nume eimal, mit sinere beschte Rundi.`, `Each name appears once, with its best round.`, `Cada nome aparece uma vez, com a sua melhor ronda.`);
   k('rang.du', `(du)`, `(you)`, `(tu)`);
   k('rang.liste@aria-label', `Rangliste`, `Leaderboard`, `Classificação`);
   k('rang.beispiel', `Beispiel`, `Example`, `Exemplo`);

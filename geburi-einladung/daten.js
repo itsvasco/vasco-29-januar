@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const GRENZEN = { MAX_RUNDE: 400, SPERRE_MS: 10000, MAX_RUNDEN: 30, NAME: 40, BEGLEITUNG: 30, BEGLEITER_NAME: 30, VON: 40, JE_NAME: 3, EMAIL: 254 };
+  const GRENZEN = { MAX_RUNDE: 400, SPERRE_MS: 10000, MAX_RUNDEN: 30, NAME: 40, BEGLEITUNG: 30, BEGLEITER_NAME: 30, VON: 40, JE_NAME: 1, EMAIL: 254 };
   /* E-Mail wie die geplante Datenbankregel: kein @, kein Leerraum und kein Steuerzeichen in den drei Teilen, ein Punkt nach dem @. */
   const EMAIL = /^[^@\s\u0000-\u001f\u007f]+@[^@\s\u0000-\u001f\u007f]+\.[^@\s\u0000-\u001f\u007f]+$/;
   const emailGueltig = (w) => typeof w === 'string' && w.trim().length <= GRENZEN.EMAIL && EMAIL.test(w.trim());
@@ -83,7 +83,7 @@
       return { gezaehlt: true };
     },
     async rangliste() {
-      /* Beste zuerst; derselbe Name (ohne Beachtung von Gross und Klein) kommt höchstens GRENZEN.JE_NAME Mal vor. */
+      /* Beste zuerst; derselbe Name (ohne Beachtung von Gross und Klein) kommt höchstens GRENZEN.JE_NAME Mal (1, nur die beste Runde) vor. */
       const je = new Map();
       return lies(K.runden, []).slice().sort((a, b) => b.punkte - a.punkte || a.t - b.t)
         .filter((r) => { const k = norm(r.name), n = (je.get(k) || 0) + 1; je.set(k, n); return n <= GRENZEN.JE_NAME; })
