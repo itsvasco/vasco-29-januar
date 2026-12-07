@@ -8,6 +8,8 @@
 //     email Pflicht bei einer neuen Zusage; ohne Angabe übernimmt die Datenbank die Adresse der bisherigen Zusage
 //     desselben Geräts. mitglied gilt für die ganze Zusage. Wirft «Dieser Name ist schon vergeben.», wenn ein anderes
 //     Gerät mit demselben Vornamen zugesagt hat (Gross und Klein egal).
+//     Wirft «Diese E-Mail ist schon angemeldet.» (email_vergeben), wenn ein anderes Gerät mit aktiver Zusage dieselbe
+//     Adresse trägt (Gross und Klein, Leerzeichen am Rand egal); dasselbe Gerät darf sie behalten (A-685).
 //   zusageZurueckziehen({geraet, name}) → Personen gesamt (Zahl); die Datenbank leert dabei die E-Mail.
 //   Pro Gerät eine Änderung pro 5 Sekunden (sonst «zu schnell»), höchstens 50 Änderungen.
 //   absageSpeichern({geraet, name}) → true; Absage ohne Zusage mit Vorname, eine Zeile je Gerät, Drosselung wie oben.
@@ -38,6 +40,7 @@ async function anfrage(pfad, optionen = {}) {
   let text = '';
   try { text = await antwort.text(); } catch { /* leer */ }
   if (/frist_vorbei/.test(text)) { const f = new Error('frist_vorbei'); f.frist = true; throw f; }
+  if (/email_vergeben/.test(text)) throw new Error('Diese E-Mail ist schon angemeldet.');
   if (/name_vergeben/.test(text)) throw new Error('Dieser Name ist schon vergeben.');
   if (/zu_schnell/.test(text)) throw new Error('Das ging zu schnell. Bitte kurz warten und nochmals versuchen.');
   if (/zu_viele.*Geraet/.test(text)) throw new Error('Diese Zusage wurde zu oft geändert.');

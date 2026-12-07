@@ -54,6 +54,7 @@ a 29 de janeiro em Zurique`); /* «in Züri» Vasco 2026-12-02 */ /* fester Umbr
   k('email.bekannt', `Dini E-Mail han ich scho. Füll s'Fäld nume us, wänn du sie ändere wotsch.`, `I already have your email. Only fill this in if you want to change it.`, `Já tenho o teu e-mail. Preenche só se o quiseres mudar.`);
   k('email.fehlt', `Gib dini E-Mail-Adrässe ii.`, `Enter your email address.`, `Indica o teu e-mail.`);
   k('email.falsch', `Die E-Mail-Adrässe isch nöd komplett. Es Bispiil: erika@example.com`, `This email address isn't complete. Example: erika@example.com`, `Este e-mail não está completo. Exemplo: erika@example.com`);
+  k('email.vergeben', `Die E-Mail isch scho aagmäldet. Hesch s'Handy gwächslet? Mäld di bi Vasco.`, `This email is already signed up. Did you switch phones? Contact Vasco.`, `Este e-mail já está inscrito. Mudaste de telemóvel? Fala com o Vasco.`);
   k('email.lang', `D'E-Mail-Adrässe dörf höchstens {max} Zeiche ha.`, `The email address can have {max} characters at most.`, `O e-mail pode ter no máximo {max} carateres.`);
   /* Mitglied TFCZ (Vasco 2026-12-02): einmal je Zusage, gilt für die ganze Gruppe */
   k('mitglied.label', `Ich bi Mitglied im TFCZ`, `I'm a TFCZ member`, `Sou sócio do TFCZ`);

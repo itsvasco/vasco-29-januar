@@ -44,6 +44,7 @@
       if (m && !emailGueltig(m)) throw ungueltig();
       const mail = m || (i >= 0 ? alle[i].email || '' : '');
       if (!mail) throw ungueltig();
+      if (alle.some((z) => z.geraet !== g && String(z.email || '').trim().toLowerCase() === mail)) throw new Error('Diese E-Mail ist schon angemeldet.'); /* A-685: eine Adresse nur bei einer Zusage */
       const jetzt = new Date().toISOString();
       const zeile = { id: g, geraet: g, name: n, nachname: nn, email: mail, begleitung: roh, mitglied: mitglied === true, handy: h, von: v, sprache: sauber(sprache), am: i < 0 ? jetzt : alle[i].am };
       if (i < 0) alle.push(zeile); else { zeile.geaendert = jetzt; alle[i] = zeile; }

@@ -67,6 +67,7 @@
     'Diese Zusage wurde zu oft geändert.': 'fe.zuoft',
     'Gerätekennung fehlt oder ist ungültig.': 'fe.geraet',
     'Dieser Name ist schon vergeben.': 'name.vergeben',
+    'Diese E-Mail ist schon angemeldet.': 'email.vergeben',
     'Keine Verbindung. Bitte Internet prüfen und nochmals versuchen.': 'fe.verbindung'
   };
   const mundart = (m) => FEHLER[m] ? t(FEHLER[m]) : (/^Das Speichern hat nicht geklappt/.test(m) ? t('fe.speichern') : m);
@@ -221,12 +222,14 @@
   }
   /* Die E-Mail der ersten Person ist Pflicht. Hat dieses Gerät schon zugesagt, darf das Feld leer bleiben: die gespeicherte Adresse bleibt stehen (daten.js). */
   const emailFreiwillig = () => !!stand.gesendet;
+  /* Befund 1 (A-685 Runde 1): «E-Mail schon angemeldet» bleibt stehen, solange das Feld dieselbe Adresse hat (wie beim Namen). */
+  let emailVergeben = '';
   function pruefeEmail(v) {
     v = v.trim();
     if (!v) return emailFreiwillig() ? '' : t('email.fehlt');
     if (v.length > EMAIL_MAX) return t('email.lang', { max: EMAIL_MAX });
     if (!KK.emailGueltig(v)) return t('email.falsch');
-    return '';
+    return emailVergeben && schluessel(v) === emailVergeben ? t('email.vergeben') : '';
   }
 
   /* Frage 4 (Vasco 2026-12-02): ein vergebener Vorname bleibt gesperrt, bis er geändert ist (auch nach Sprachwechsel und Neuzeichnen). */
@@ -666,8 +669,12 @@
     try { if (KK.nameFrei && !(await KK.nameFrei({ geraet: id, name: stand.vorname }))) throw new Error('Dieser Name ist schon vergeben.'); } catch (e) { if (e.message === 'Dieser Name ist schon vergeben.') { knopf.disabled = false; nameVergeben = schluessel(stand.vorname); feldFehler('vorname', 'name-fehler', t('name.vergeben')); $('vorname').focus(); neuStarten($('vorname').closest('.feld'), 'ruettelt'); reserviere(); return false; } }
     try {
       await KK.zusageSpeichern({ geraet: id, name: stand.vorname, email: mail || undefined, begleitung: stand.begleitung, mitglied: $('mitglied').checked, sprache: T.sprache() });
-    } catch (e) { $('senden-fehler').textContent = mundart(e.message); knopf.disabled = false; return false; }
-    knopf.disabled = false;
+    } catch (e) {
+      knopf.disabled = false;
+      if (e.message === 'Diese E-Mail ist schon angemeldet.') { emailVergeben = schluessel(mail); feldFehler('email', 'email-fehler', t('email.vergeben')); $('email').focus(); neuStarten($('email').closest('.feld'), 'ruettelt'); return false; }
+      $('senden-fehler').textContent = mundart(e.message); return false;
+    }
+    knopf.disabled = false; emailVergeben = '';
     if (stand.gesendet && stand.gesendet.vorname !== stand.vorname) KK.zugesagt.entfernen(stand.gesendet.vorname);
     stand.gesendet = { vorname: stand.vorname, begleitung: stand.begleitung.slice(), id, emailFeld: mail.toLowerCase(), mitglied: $('mitglied').checked };
     stand.direkt = true; stand.zugesagt = true; absageGesendet = ''; /* wer zusagt, hat nicht mehr abgesagt (daten.js löscht die Absage des Geräts) */
