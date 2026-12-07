@@ -20,10 +20,11 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<meta http-equiv="refresh" content="0; url=../">
-<script>location.replace('../' + location.search);</script>
+<meta http-equiv="refresh" content="0; url=../?tfcz=1">
+<script>/* Vasco 2026-12-07: die Marke tfcz=1 geht mit, alle übrigen Parameter (daten, lang, von) bleiben. */
+var q = new URLSearchParams(location.search); q.set('tfcz', '1'); location.replace('../?' + q.toString());</script>
 </head>
 <body>
-<p><a href="../">Zur Iiladig</a></p>
+<p><a href="../?tfcz=1">Zur Iiladig</a></p>
 </body>
 </html>

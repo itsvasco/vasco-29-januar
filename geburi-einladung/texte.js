@@ -165,9 +165,9 @@ a 29 de janeiro em Zurique`); /* «in Züri» Vasco 2026-12-02 */ /* fester Umbr
   k('schluss.senden', `Zuesag abschicke`, `Send reply`, `Enviar resposta`);
   k('schluss.merci', `Danke, {name}, für dini Aamäldig.`, `Thanks for signing up, {name}.`, `Obrigado pela inscrição, {name}.`);
   k('schluss.gilt', `Mir gsehnd üs am 29. Januar ab 19:30.`, `See you on 29 January from 19:30.`, `Vemo-nos a 29 de janeiro, a partir das 19:30.`);
-  /* Billett: je Person ein Gutschein (Vasco 2026-12-01) */
+  /* Billett: je Person ein Gutschein (Vasco 2026-12-01). Vasco 2026-12-07: alle Gäste, nur Raclette */
   k('schein.fuer', `Guetschii für {name}`, `Voucher for {name}`, `Vale para {name}`);
-  k('schein.was', `1 Raclette und 1 Glüehwii`, `1 raclette and 1 mulled wine`, `1 raclette e 1 vinho quente`);
+  k('schein.was', `1 Raclette`, `1 raclette`, `1 raclette`);
   k('schein.liste@aria-label', `Guetschii, eine pro Person`, `Vouchers, one per person`, `Vales, um por pessoa`);
   k('schluss.kal', `Trag's i din Kaländer ii.`, `Add it to your calendar.`, `Põe na tua agenda.`);
   k('schluss.ics@aria-label', `Kaländer-Datei abelade, für Apple und anderi`, `Download the calendar file, for Apple and others`, `Descarregar o ficheiro de calendário, para Apple e outros`);

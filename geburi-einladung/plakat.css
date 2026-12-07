@@ -210,6 +210,7 @@ body { font-family: var(--font-ui); font-size: var(--s-grund); font-weight: 420;
 .feld__hinweis[hidden] { display: none; }
 .mitglied-haken { display: flex; align-items: center; gap: .75rem; min-height: 44px; cursor: pointer; font-weight: 700; color: var(--farbe); justify-self: start; }
 /* Eigenes Kästchen in der Linie der Felder (Rand wie die Eingabefelder); angekreuzt ein voller Block in Tinte. Klasse nicht «haken»: die heisst im Kern schon so und versteckt das Kästchen. */
+.mitglied-haken[hidden] { display: none; } /* Vasco 2026-12-07: TFCZ-Link blendet die Frage aus */
 .mitglied-haken input { -webkit-appearance: none; appearance: none; flex: none; width: 1.75rem; height: 1.75rem; margin: 0; padding: 4px; border: 3px solid var(--farbe); border-radius: 0; background: var(--grund); background-clip: content-box; color: var(--farbe); cursor: pointer; }
 .mitglied-haken input:checked { background-color: var(--farbe); }
 .mitglied-haken input:focus-visible { outline: 3px solid var(--farbe); outline-offset: 3px; }

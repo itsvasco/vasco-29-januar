@@ -424,6 +424,13 @@
     stand.zugesagt = true; stand.direkt = true; /* Ändern: von der Teilnahme geht es direkt zum Schluss, ohne Spiel */
   }
   ladeEigene();
+  /* Vasco 2026-12-07: Wer über den TFCZ-Link (tfcz=1) kommt, sieht die Mitglied-Frage nicht; die Zusage gilt als Mitglied (kein Gutschein).
+     Die Marke kommt nur aus der Adresse, nie aus dem Gerätespeicher; sie steht nach ladeEigene(), das «checked» sonst zurücksetzt. */
+  if (new URLSearchParams(location.search).get('tfcz') === '1') {
+    const haken = document.querySelector('.mitglied-haken');
+    if (haken) haken.hidden = true;
+    $('mitglied').checked = true;
+  }
   function nameUebernehmen() {
     const v = $('vorname').value.trim();
     stand.vorname = v; KK.merkName.setzen(v, ''); /* nur der Vorname; die E-Mail kommt nie in merkName */
