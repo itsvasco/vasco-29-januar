@@ -227,6 +227,11 @@ am 29. Januar in Züri</p>
           <p class="mehr-zeile"><button class="btn btn--zwei" type="submit" id="absage-senden" data-t="absage.senden">Absag abschicke</button></p>
         </form>
         <p class="t-lead" id="absage-danke" role="status" hidden></p>
+        <!-- A-689: Wer abgesagt und den Namen geschickt hat, spielt usser Konkurränz (Runden ohne Platz und ohne Gewinn). -->
+        <div class="gruppe absage__spiel" id="absage-spiel" hidden>
+          <p class="t-lead" data-t="absage.spiel">Für die, wo chömed, gits es Minispiel. Du chasch es trotzdem spiele, eifach ohni Gwünn.</p>
+          <p class="mehr-zeile"><button class="btn btn--zwei" type="button" id="absage-spielen" data-t="absage.spielen">Zum Spiel</button></p>
+        </div>
       </div>
     </section>
 

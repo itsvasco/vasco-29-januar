@@ -267,7 +267,7 @@
   function fuss() {
     const absage = !$('absage').hidden, letzte = idx === BILD.schluss, spiel = idx === BILD.spiel, offen = idx === BILD.teil && !stand.zugesagt;
     /* Bisch debi (Runde 3, Punkt 16): «Witer» ist ganz weg (hidden, also weder sichtbar noch fokussierbar), bis «Ja, ich bi debi» getippt ist. */
-    $('weiter').hidden = absage || letzte || spiel || offen || (idx === BILD.zusage && !(ja || neinTor));
+    $('weiter').hidden = absage || letzte || spiel || offen || (ausser && idx === BILD.rang) || (idx === BILD.zusage && !(ja || neinTor));
     $('senden').hidden = absage || !offen;
     $('ueberspringen').hidden = absage || !spiel; $('ueberspringen').disabled = !lauf;
     $('wiitersaege').hidden = absage || !letzte;
@@ -317,6 +317,9 @@
   }
   bilder.concat($('absage')).forEach((b) => b.addEventListener('animationend', (e) => { if (e.target === b) b.classList.remove('gleitet-vor', 'gleitet-zurueck'); }));
   let letzterZeiger = null, sendet = false, vomSchluss = false;
+  /* A-689 (Vasco 2026-12-08): Wer abgesagt und den Namen geschickt hat, spielt über «Zum Spiel» usser Konkurränz. Rangliste ohne Platz,
+     kein Versprechen auf der Einleitung, von der Rangliste geht es nur zurück zur Absage (nie zum Billett). Ob eine Runde zählt, entscheidet die Datenbank (wertung). */
+  let ausser = false;
   document.addEventListener('pointerdown', (e) => { letzterZeiger = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
   /* Vorwärts. still = true kommt von Wischen, Randtipp und Pfeiltaste: dort geht es nur so weit, wie der Ablauf es zulässt, ohne Fehlermeldung, und nie über die Teilnahme. */
   async function weiter(still) {
@@ -341,6 +344,7 @@
       zeige(!zumSchluss && (abgeschickt || !schonDa) ? BILD.spiel : BILD.schluss);
       return;
     }
+    if (ausser && von === BILD.rang) return; /* A-689: kein Weg zum Billett */
     if (!weiterErlaubt()) return;
     if (von === BILD.zusage && neinTor && !ja) { zeigeAbsage(); return; } /* Nei-Tor getroffen: «Witer» führt zur Absage */
     zeige(idx + 1);
@@ -351,10 +355,11 @@
   }
   function zurueck() {
     if (sendet) return;
-    if (!$('absage').hidden) { zeige(BILD.zusage); spruch(t('zusage.offen')); return; }
+    if (!$('absage').hidden) { ausser = false; zeige(BILD.zusage); spruch(t('zusage.offen')); return; }
     if (idx === BILD.teil && nameGueltig()) nameUebernehmen();
     if (idx <= 0 || idx === BILD.spiel) return; /* auf dem Spiel gibt es kein Zrugg (Runde 3) */
     if (idx === BILD.teil) vomSchluss = false;
+    if (idx === BILD.rang && ausser) { zeige(BILD.zusage, false, true); zeigeAbsage(); return; } /* A-689: zurück zur Absage */
     if (idx === BILD.rang) { zeige(BILD.teil); return; } /* zurück von der Rangliste: an der Einleitung vorbei zur Teilnahme, sonst wäre dort Schluss (kein Zrugg auf dem Spiel) */
     zeige(idx - 1);
   }
@@ -590,6 +595,7 @@
     const kann = typeof KK.absageSpeichern === 'function' && zeigen;
     $('absageform').hidden = !kann || !!absageGesendet;
     const d = $('absage-danke'); d.hidden = !(kann && absageGesendet); d.textContent = absageGesendet ? t('absage.danke', { name: absageGesendet }) : '';
+    $('absage-spiel').hidden = !(kann && absageGesendet); /* A-689: spielen nur mit Namen */
   }
   $('absage-name').addEventListener('input', () => { if ($('absage-name').hasAttribute('aria-invalid')) feldFehler('absage-name', 'absage-name-fehler', pruefeName($('absage-name').value)); });
   $('absageform').addEventListener('submit', async (ev) => {
@@ -598,13 +604,14 @@
     feldFehler('absage-name', 'absage-name-fehler', f);
     if (f) { $('absage-name').focus(); return; }
     const knopf = $('absage-senden'); knopf.disabled = true;
-    try { await KK.absageSpeichern({ geraet: KK.geraet(), name: v }); absageGesendet = v; absageStand(true); reserviere(); }
+    try { await KK.absageSpeichern({ geraet: KK.geraet(), name: v }); absageGesendet = v; absageStand(true); reserviere(); $('absage-spiel').scrollIntoView({ block: 'nearest', behavior: reduziert() ? 'auto' : 'smooth' }); } /* A-689: der Knopf zum Spiel kommt ins Bild */
     catch (e) { feldFehler('absage-name', 'absage-name-fehler', mundart(e.message)); }
     knopf.disabled = false;
   });
   $('ja').addEventListener('click', () => schiesse('ja'));
   $('nein').addEventListener('click', () => schiesse('nein'));
   $('umentscheiden').addEventListener('click', zurueck);
+  $('absage-spielen').addEventListener('click', () => { if (!absageGesendet) return; ausser = true; zeige(BILD.spiel); });
 
   /* ---------------- Bild 5: Teilnahme, zweiter Teil: Wen nimmsch mit ---------------- */
   /* Namen der Begleiter: Felder mit «+ no öpper», freiwillig, nur Vorname, nie eine E-Mail. Die Anzahl ergibt sich aus den ausgefüllten Vornamen. */
@@ -915,32 +922,38 @@
   /* Rangliste: einzelne Runden, beste zuerst, in einem festen Bereich (etwa 8 Einträge sichtbar, der Rest scrollt).
      Nur in der lokalen Vorschau (nur mit ?daten=lokal) füllen erfundene Beispiele die Liste, jeder mit «Beispiel» markiert.
      Sie liegen nie im Speicher und nie in der Datenbank. */
-  const BEISPIELE = [['Max', 214], ['Erika', 198], ['Hans', 186], ['Anna', 171], ['Muster', 160], ['Lena', 149], ['Tim', 138], ['Sara', 127], ['Noah', 116], ['Mia', 105], ['Leo', 94], ['Nora', 84], ['Finn', 74], ['Emma', 64], ['Ben', 54]];
+  const BEISPIELE = [['Max', 214], ['Erika', 198], ['Paula', 190, false], ['Hans', 186], ['Anna', 171], ['Muster', 160], ['Lena', 149], ['Tim', 138], ['Sara', 127], ['Noah', 116], ['Mia', 105], ['Leo', 94], ['Nora', 84], ['Finn', 74], ['Emma', 64], ['Ben', 54]];
   const rangHinweis = () => { if ($('rang-hinweis').dataset.fehler) return; $('rang-hinweis').textContent = t('rang.hinweis'); };
   async function zeigeRang() {
     let liste = [];
     try { liste = await KK.rangliste(); } catch (e) { $('rang-hinweis').textContent = mundart(e.message); }
-    const roh = liste.map((e) => ({ name: String(e.name), punkte: Number(e.punkte), beispiel: false }));
-    if (!KK.live) BEISPIELE.forEach(([name, punkte]) => roh.push({ name, punkte, beispiel: true }));
+    /* A-689: wertung false heisst usser Konkurränz (Gerät ohne aktuelle Zusage). Fehlt das Feld (alte Antwort), zählt die Runde. */
+    const roh = liste.map((e) => ({ name: String(e.name), punkte: Number(e.punkte), wertung: e.wertung !== false, beispiel: false }));
+    if (!KK.live) BEISPIELE.forEach(([name, punkte, wertung]) => roh.push({ name, punkte, wertung: wertung !== false, beispiel: true }));
     roh.sort((a, b) => b.punkte - a.punkte || (a.beispiel ? 1 : 0) - (b.beispiel ? 1 : 0));
-    /* Derselbe Name nur einmal (Vasco 2026-12-07); die Datenbank filtert auch, hier für ?daten=lokal. */
+    /* Derselbe Name nur einmal je Wertung (Vasco 2026-12-07, A-689); die Datenbank filtert auch, hier für ?daten=lokal. */
     const je = new Map();
-    const alle = roh.filter((e) => { const k = schluessel(e.name), n = (je.get(k) || 0) + 1; je.set(k, n); return n <= JE_NAME; });
+    const alle = roh.filter((e) => { const k = schluessel(e.name) + '|' + e.wertung, n = (je.get(k) || 0) + 1; je.set(k, n); return n <= JE_NAME; });
     const ich = schluessel(spielerName().vorname);
     const ol = $('rangliste'); ol.textContent = '';
-    alle.slice(0, KK.live ? RANGLISTE_STELLEN : 20).forEach((e, i) => {
-      const li = document.createElement('li'); const meiner = !e.beispiel && schluessel(e.name) === ich; if (meiner) li.className = 'ich';
+    /* Plätze zählen nur gewertete Runden; usser Konkurränz steht ohne Nummer dazwischen. */
+    let platz = 0;
+    alle.forEach((e) => { e.platz = e.wertung ? ++platz : 0; });
+    alle.filter((e) => !e.wertung || e.platz <= (KK.live ? RANGLISTE_STELLEN : 20)).slice(0, KK.live ? 20 : 25).forEach((e) => {
+      const li = document.createElement('li'); const meiner = !e.beispiel && schluessel(e.name) === ich && e.wertung === !ausser; if (meiner) li.className = 'ich';
+      if (!e.wertung) li.classList.add('usser');
       li.innerHTML = '<span class="platz"></span><span class="name"><span class="n"></span></span><span class="pkt"></span>';
-      li.querySelector('.platz').textContent = String(i + 1);
+      li.querySelector('.platz').textContent = e.wertung ? String(e.platz) : '';
       li.querySelector('.n').textContent = e.name + (meiner ? ' ' + t('rang.du') : '');
+      if (!e.wertung) { const b = document.createElement('span'); b.className = 'ausser'; b.textContent = t('rang.ausser'); li.querySelector('.name').appendChild(b); }
       if (e.beispiel) { const b = document.createElement('span'); b.className = 'beispiel'; b.textContent = t('rang.beispiel'); li.querySelector('.name').appendChild(b); }
       li.querySelector('.pkt').textContent = e.punkte + ' ' + t('erg.punkt');
       ol.appendChild(li);
     });
     if (!alle.length) { const li = document.createElement('li'); li.textContent = t('rang.leer'); ol.appendChild(li); }
     /* Platz 1 (Vasco 2026-12-02): nur gegen die echte Rangliste, nie gegen die Beispiele der Vorschau; nur für die eigene, gespeicherte Runde vor der Frist. */
-    const l1 = stand.letzte, top = liste[0];
-    $('erg-erster').hidden = !(l1 && l1.punkte > 0 && !l1.fehler && !fristVorbei() && top && schluessel(String(top.name)) === ich && Number(top.punkte) === l1.punkte);
+    const l1 = stand.letzte, top = liste.find((e) => e.wertung !== false); /* A-689: Platz 1 nur unter Gästen, die kommen */
+    $('erg-erster').hidden = !(!ausser && l1 && l1.punkte > 0 && !l1.fehler && !fristVorbei() && top && schluessel(String(top.name)) === ich && Number(top.punkte) === l1.punkte);
     rangHinweis();
     $('rang').hidden = false;
     /* Die eigene Runde steht sichtbar im Bereich, auch wenn sie weiter unten liegt. */
@@ -949,7 +962,7 @@
     if (meine) ol.scrollTop = Math.max(0, meine.offsetTop - ol.clientHeight / 2 + meine.offsetHeight / 2);
   }
   /* Spielername: der Name der Teilnahme (nur Vorname, wie in der Datenbank). */
-  const spielerName = () => ({ vorname: stand.vorname || $('vorname').value.trim() });
+  const spielerName = () => ({ vorname: ausser ? absageGesendet : stand.vorname || $('vorname').value.trim() });
   /* Rangliste: Ergebnis der letzten Runde (falls gespielt) und die Liste. Die Zeilen stehen sofort da, die Liste füllt sich danach. */
   async function zeigeRangBild() {
     const l = stand.letzte;
@@ -968,10 +981,10 @@
   const fristVorbei = () => !!(KK.fristVorbei && KK.fristVorbei());
   function fristTexte() {
     const zu = fristVorbei(), text = t(zu ? 'frist.vorbei' : 'frist.gilt');
-    $('intro-frist').textContent = text;
+    $('intro-frist').textContent = ausser && !zu ? t('ausser.intro') : text; /* A-689 */
     /* Vasco 2026-12-02: «dieser satz entfernen» (Frist bei der Rangliste); nach der Frist steht dort weiter, dass die Rangliste zu ist. */
     $('rang-frist').textContent = zu ? text : ''; $('rang-frist').hidden = !zu;
-    document.querySelector('.intro__preis').hidden = zu;
+    document.querySelector('.intro__preis').hidden = zu || ausser;
     story.classList.toggle('frist-vorbei', zu);
   }
   /* Zuerst die Einleitung mit «Abgmacht» in der Mitte der Seite; die Runde startet erst auf diesen Knopf (Vasco 2026-11-30). Die Einleitung lässt sich nicht überspringen (Runde 3).

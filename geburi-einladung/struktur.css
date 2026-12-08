@@ -202,7 +202,7 @@ html, body, .story, .btn, .tipp, .ballon, .spielfeld { touch-action: manipulatio
 .rangliste li.ich { color: var(--accent); font-weight: 700; background: var(--accent-soft); }
 .rangliste .platz { font-family: var(--font-display); font-weight: 800; font-variant-numeric: tabular-nums; }
 .rangliste .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.rangliste .beispiel { margin-inline-start: var(--space-xs); padding: 0 var(--space-xs); border: var(--border-w) solid var(--border-strong); border-radius: var(--r-pill); font-size: var(--text-2xs); font-weight: 600; color: var(--ink-muted); }
+.rangliste .beispiel, .rangliste .ausser { margin-inline-start: var(--space-xs); padding: 0 var(--space-xs); border: var(--border-w) solid var(--border-strong); border-radius: var(--r-pill); font-size: var(--text-2xs); font-weight: 600; color: var(--ink-muted); }
 .rangliste .pkt { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .preis { font-weight: 600; }
 .spieler .feld { width: 100%; }

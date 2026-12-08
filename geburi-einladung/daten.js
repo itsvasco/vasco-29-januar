@@ -84,10 +84,20 @@
     },
     async rangliste() {
       /* Beste zuerst; derselbe Name (ohne Beachtung von Gross und Klein) kommt höchstens GRENZEN.JE_NAME Mal (1, nur die beste Runde) vor. */
-      const je = new Map();
+      /* A-689: wertung wie in der Datenbank, nur wenn das Gerät der Runde eine Zusage hat. */
+      const je = new Map(), gaeste = new Set(lies(K.zusagen, []).map((z) => z.geraet));
+      let gewertet = 0;
       return lies(K.runden, []).slice().sort((a, b) => b.punkte - a.punkte || a.t - b.t)
-        .filter((r) => { const k = norm(r.name), n = (je.get(k) || 0) + 1; je.set(k, n); return n <= GRENZEN.JE_NAME; })
-        .slice(0, 10).map(({ name, punkte }) => ({ name, punkte }));
+        .map((r) => ({ ...r, wertung: !!r.geraet && gaeste.has(r.geraet) }))
+        .filter((r) => { const k = norm(r.name) + '|' + r.wertung, n = (je.get(k) || 0) + 1; je.set(k, n); return n <= GRENZEN.JE_NAME; })
+        .map((r) => ({ ...r, rang: r.wertung ? ++gewertet : 0 }))
+        .filter((r, _, alle) => {
+          /* wie die Sicht: 10 gewertete; ungewertete nur ab den Punkten des 10. gewerteten (bei weniger als 10 alle), höchstens 10 */
+          const zehnter = alle.find((x) => x.rang === 10);
+          return r.wertung ? r.rang <= 10 : (!zehnter || r.punkte >= zehnter.punkte);
+        })
+        .filter((r, i, liste) => r.wertung || liste.slice(0, i + 1).filter((x) => !x.wertung).length <= 10)
+        .map(({ name, punkte, wertung }) => ({ name, punkte, wertung }));
     },
     async zusagenZaehlen() { return lies(K.zusagen, []).length; },
     async personenZaehlen() { return lies(K.zusagen, []).reduce((s, z) => s + 1 + z.begleitung.length, 0); }

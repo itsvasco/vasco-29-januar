@@ -116,6 +116,8 @@ a 29 de janeiro em Zurique`); /* «in Züri» Vasco 2026-12-02 */ /* fester Umbr
   /* Absage ohne vorherige Zusage: Vorname Pflicht (Vasco 2026-12-02), ohne E-Mail. «freiwillig» brauchen noch E-Mail und Begleiter. */
   k('feld.freiwillig', `freiwillig`, `optional`, `opcional`);
   k('absage.senden', `Absag abschicke`, `Send my reply`, `Enviar resposta`);
+  k('absage.spiel', `Für die, wo chömed, gits es Minispiel. Du chasch es trotzdem spiele, eifach ohni Gwünn.`, `There's a mini game for everyone who's coming. You can still play, just without a prize.`, `Para quem vem, há um minijogo. Podes jogar na mesma, só que sem prémio.`);
+  k('absage.spielen', `Zum Spiel`, `Play the game`, `Jogar`);
   k('absage.danke', `Danke, {name}. Ich weiss Bscheid.`, `Thanks, {name}. Good to know.`, `Obrigado, {name}. Fico a saber.`);
 
   /* ---------- Zeit und Adresse (Billett, De Abig); «Wo und wann» entfällt in Runde 2 ---------- */
@@ -153,6 +155,8 @@ a 29 de janeiro em Zurique`); /* «in Züri» Vasco 2026-12-02 */ /* fester Umbr
   /* Vasco 2026-12-02: wer mit der eigenen Runde zuoberst steht, kriegt den Preis angekündigt (gilt erst, wenn es am 28. Januar so bleibt) */
   k('rang.erster', `*Platz 1!* Gratuliere, du bisch Erschte. Bliibsch det bis am 28. Januar um 23:59, zahl ich dir de *ganz Abig*. Jetzt heisst's: verteidige. Überholt dich öpper, schick ich dir es Mail.`, `*Number 1!* Congrats, you're in first place. Stay there until 28 January at 23:59 and the *whole evening* is on me. Now defend it. If someone overtakes you, I'll send you an email.`, `*Número 1!* Parabéns, estás em primeiro. Se ficares aí até 28 de janeiro às 23:59, pago-te a *noite toda*. Agora defende o lugar. Se alguém te ultrapassar, mando-te um e-mail.`);
   k('rang.hinweis', `Jede Name staht nume eimal, mit sinere beschte Rundi.`, `Each name appears once, with its best round.`, `Cada nome aparece uma vez, com a sua melhor ronda.`);
+  k('rang.ausser', `usser Konkurränz`, `just for fun`, `fora de concurso`);
+  k('ausser.intro', `Du spielsch usser Konkurränz, ohni Gwünn.`, `You're playing just for fun, without a prize.`, `Jogas fora de concurso, sem prémio.`);
   k('rang.du', `(du)`, `(you)`, `(tu)`);
   k('rang.liste@aria-label', `Rangliste`, `Leaderboard`, `Classificação`);
   k('rang.beispiel', `Beispiel`, `Example`, `Exemplo`);

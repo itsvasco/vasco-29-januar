@@ -338,6 +338,10 @@ body { font-family: var(--font-ui); font-size: var(--s-grund); font-weight: 420;
 /* Absage ohne vorherige Zusage (Runde 3, Punkt 15): Feld für den Vornamen und ein Knopf mit Kante; die gefüllte Tat der Seite bleibt «Ich han mer's anders überleit» im Fuss. */
 .felder[hidden], .intro__preis[hidden] { display: none; }
 .absage__form { max-width: none; }
+.absage__spiel[hidden] { display: none; } /* A-689 */
+/* A-689, Vasco 2026-12-08: «das muss mehr ins Augenschein rücken». Rahmen in der Tat-Farbe, Knopf gerahmt; die einzige Hauptaktion bleibt im Fuss. */
+.absage__spiel { border: 3px solid var(--tat); padding: var(--space-sm); gap: var(--space-sm); }
+.story .absage__spiel .btn { border-color: var(--tat); color: var(--tat); border-width: 2px; } /* gerahmt, nicht gefüllt: der Fuss hat schon die Hauptaktion */
 
 /* ---------- 5 Teilnahme (creme) und das Billett ----------
    Billett (Vasco 2026-11-30: «in Ticketform»): links Datum, Name und Ort auf dunkel, rechts der Abriss in der Signalfarbe mit der Zahl der Personen.
@@ -463,7 +467,11 @@ body { font-family: var(--font-ui); font-size: var(--s-grund); font-weight: 420;
 .rangliste .platz { font-family: var(--font-display); font-stretch: 62%; font-weight: 900; font-size: var(--s-mittel); color: var(--farbe); }
 .rangliste .n { font-weight: 700; }
 .rangliste .pkt { color: var(--farbe); font-variant-numeric: tabular-nums; font-weight: 700; }
-.rangliste .beispiel { flex: none; white-space: nowrap; margin-inline-start: var(--space-xs); padding: 0 var(--space-2xs); border: 1.5px solid currentColor; border-radius: 0; color: inherit; font-size: .6875rem; text-transform: uppercase; letter-spacing: .06em; }
+.rangliste .beispiel, .rangliste .ausser { flex: none; white-space: nowrap; margin-inline-start: var(--space-xs); padding: 0 var(--space-2xs); border: 1.5px solid currentColor; border-radius: 0; color: inherit; font-size: .6875rem; text-transform: uppercase; letter-spacing: .06em; }
+/* A-689 Prüfung R2: die Marke steht unter dem Namen, damit Name samt «(du)» und Marke auch bei 320 px ganz bleiben. */
+.rangliste li.usser { height: auto; min-height: var(--zeile); padding-block: .25rem; }
+.rangliste li.usser .name { flex-direction: column; align-items: flex-start; gap: 2px; }
+.rangliste li.usser .ausser { margin-inline-start: 0; }
 .rangliste .name { display: flex; align-items: center; overflow: visible; min-width: 0; }
 .rangliste .name .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #spiel-lead summary { color: var(--farbe); padding-inline: 0; }
