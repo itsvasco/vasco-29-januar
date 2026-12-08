@@ -52,7 +52,8 @@
     ],
     VASCO_ZEITEN: [3, 13], /* genau ein Vasco-Ballon alle 10 s, höchstens 2 je Runde (20 s; bei 30 s waren es 3) */
     STUFE_SEKUNDEN: 4, STUFE_MAX: 4, TEMPO_JE_STUFE: 0.375, /* Runde A-291.7: 20 s statt 30 s, die Stufen rücken zusammen, das Endtempo bleibt 2,5-fach */
-    SPAWN_MIN: 300, SPAWN_MAX: 520, GLEICHZEITIG: 16
+    SPAWN_MIN: 300, SPAWN_MAX: 520, GLEICHZEITIG: 16,
+    NACHHOL_ABSTAND: 80 /* ms zwischen zwei Ballonen, die nach einem Hänger überfällig sind */
   };
   const MAX_BEGLEITUNG = KK.GRENZEN.BEGLEITUNG; /* die Datenbank nimmt höchstens 10 Begleiter je Zusage */
 
@@ -734,12 +735,55 @@
   const feld = $('spielfeld');
   const gewichtSumme = SPIEL.ARTEN.reduce((s, a) => s + a.gewicht, 0);
   const artVon = (typ) => SPIEL.ARTEN.find((a) => a.typ === typ);
-  function artWaehlen(zaehler) {
+  function artWaehlen(zaehler, extra) { /* extra = Stufe: mehr Töggelibälle, je schneller es wird */
     if (zaehler < 3) return SPIEL.ARTEN[0];
-    const extra = stufe(); /* mehr Töggelibälle, je schneller es wird */
     let r = Math.random() * (gewichtSumme + extra);
     for (const a of SPIEL.ARTEN) { r -= a.gewicht + (a.minus ? extra : 0); if (r < 0) return a; }
     return SPIEL.ARTEN[0];
+  }
+  /* Rundenplan (A-691, Vasco 2026-12-08: «Okay, Verteilung einbauen.»): Jede Runde steht beim Start fest (Zeit in ms und Ballonart).
+     Fehlerlos (alle guten Ballone, kein roter) gibt jeder Plan 200 bis 300 Punkte her. Nach BIS kommt kein Ballon mehr, er wäre kaum noch zu treffen
+     und zählte sonst über den Planwert hinaus. Starke Runden: Zielwert gleichmässig aus 250 bis 300; die guten Ballone eines gewürfelten Plans
+     werden in der Art auf- oder abgestuft (Zeiten, Anzahl und rote Ballone bleiben). STARK_ANTEIL so gewählt, dass samt den natürlich starken
+     Plänen etwa jeder 30. mindestens 250 hergibt; gemessen mit tests/verteilung.mjs. */
+  const PLAN = { BIS: 19800, MIN: 200, MAX: 300, STARK: 250, STARK_ANTEIL: 0.019 };
+  const LEITER = ['p1', 'p2', 'p3', 'p5', 'p8'];
+  const planWert = (plan) => plan.reduce((s, e) => s + Math.max(0, artVon(e.typ).wert), 0);
+  function wuerfeln() {
+    const plan = SPIEL.VASCO_ZEITEN.map((s) => ({ t: s * 1000, typ: 'vasco' }));
+    for (let ms = 0, n = 0; ms < PLAN.BIS; n += 1) {
+      const s = Math.min(SPIEL.STUFE_MAX, Math.floor(ms / 1000 / SPIEL.STUFE_SEKUNDEN));
+      plan.push({ t: ms, typ: artWaehlen(n, s).typ });
+      ms += zwischen(SPIEL.SPAWN_MIN, SPIEL.SPAWN_MAX) / (1 + SPIEL.TEMPO_JE_STUFE * s);
+    }
+    return plan.sort((a, b) => a.t - b.t);
+  }
+  function starkerPlan() {
+    const ziel = PLAN.STARK + wahl(PLAN.MAX - PLAN.STARK + 1);
+    for (;;) {
+      const plan = wuerfeln();
+      const gute = plan.filter((e) => LEITER.includes(e.typ)).slice(3); /* die ersten drei bleiben p1 */
+      for (let rest = ziel - planWert(plan); ;) {
+        if (!rest) return plan;
+        const richtung = Math.sign(rest);
+        /* nur Schritte, die nicht über das Ziel hinausgehen */
+        const passend = gute.map((e) => {
+          const neu = LEITER[LEITER.indexOf(e.typ) + richtung];
+          const d = neu ? artVon(neu).wert - artVon(e.typ).wert : 0;
+          return { e, neu, d };
+        }).filter((k) => k.neu && Math.abs(k.d) <= Math.abs(rest));
+        if (!passend.length) break; /* Ziel mit diesem Plan nicht erreichbar: neu würfeln */
+        const k = passend[wahl(passend.length)];
+        k.e.typ = k.neu; rest -= k.d;
+      }
+    }
+  }
+  function planen() {
+    if (Math.random() < PLAN.STARK_ANTEIL) return starkerPlan();
+    for (;;) {
+      const plan = wuerfeln(), w = planWert(plan);
+      if (w >= PLAN.MIN && w <= PLAN.MAX) return plan;
+    }
   }
   /* Legende: Farbe und Punkte, aus derselben Liste wie das Spiel. */
   (function legende() {
@@ -846,9 +890,9 @@
     const k = minusBeutel.pop(); minusLetzte = k;
     return Math.round(klemme((k + Math.random()) / 5 * frei, 0, frei));
   }
-  function spielBallon(vorgabe) {
-    if (!lauf || (!vorgabe && feld.querySelectorAll('.ballon:not(.platzt)').length >= SPIEL.GLEICHZEITIG)) return;
-    const art = vorgabe || artWaehlen(lauf.gespawnt); lauf.gespawnt += 1;
+  function spielBallon(art) {
+    /* Der Kopf-Ballon kommt immer; alle anderen nur, solange weniger als GLEICHZEITIG im Feld sind. false = kein Platz. */
+    if (!lauf || (art.typ !== 'vasco' && feld.querySelectorAll('.ballon:not(.platzt)').length >= SPIEL.GLEICHZEITIG)) return false;
     const h = feld.clientHeight || 300, br = feld.clientWidth || 300;
     const w = Math.round(zwischen(52, 70) * Math.max(0.58, 1 - 0.07 * stufe()) * (art.typ === 'vasco' ? 1.1 : 1));
     const b = ballonBauen(art);
@@ -864,15 +908,30 @@
       b.addEventListener('animationend', (e) => { if (e.animationName === 'steigt') b.remove(); });
     }
     feld.appendChild(b);
+    return true;
   }
+  /* Spawnt aus dem Plan, gemessen ab t0, höchstens ein Ballon je Aufruf. Überfällige (Hänger, Rückkehr in den Tab) folgen einzeln im
+     NACHHOL_ABSTAND; bei vollem Feld wartet der Ballon, er fällt nicht weg (A-691). */
   function spielNaechster() {
     if (!lauf) return;
-    spielBallon();
-    lauf.spawn = setTimeout(spielNaechster, zwischen(SPIEL.SPAWN_MIN, SPIEL.SPAWN_MAX) / tempoFaktor());
+    const ms = performance.now() - lauf.t0;
+    const e = lauf.plan[lauf.naechster];
+    let warte = e.t - ms, spaet = false;
+    if (warte <= 0) {
+      if (spielBallon(artVon(e.typ))) {
+        lauf.naechster++;
+        if (lauf.naechster >= lauf.plan.length) return;
+        spaet = -warte > 25; /* mehr als das übliche Timer-Zittern: noch am Nachholen */
+        warte = lauf.plan[lauf.naechster].t - ms;
+      } else warte = 0;
+      if (warte <= 0 || spaet) warte = Math.max(warte, SPIEL.NACHHOL_ABSTAND);
+    }
+    lauf.spawn = setTimeout(spielNaechster, warte);
   }
   function spielStarten() {
     if (lauf) return;
-    lauf = { punkte: 0, rest: SPIEL.DAUER, gespawnt: 0, geplatzt: 0, weggesprengt: 0, vasco: 0, stufe: 0, t0: performance.now() };
+    const plan = planen();
+    lauf = { punkte: 0, rest: SPIEL.DAUER, geplatzt: 0, weggesprengt: 0, stufe: 0, plan, naechster: 0, t0: performance.now() };
     feld.classList.toggle('ruhig', reduziert());
     feld.textContent = '';
     $('spiel-intro').hidden = true; $('hud').hidden = false; feld.hidden = false; fuss(); reserviere();
@@ -881,8 +940,6 @@
     lauf.uhr = setInterval(() => {
       lauf.rest = SPIEL.DAUER - (performance.now() - lauf.t0) / 1000;
       hudAktualisieren();
-      const vergangen = SPIEL.DAUER - lauf.rest;
-      if (lauf.vasco < SPIEL.VASCO_ZEITEN.length && vergangen >= SPIEL.VASCO_ZEITEN[lauf.vasco]) { lauf.vasco += 1; spielBallon(artVon('vasco')); }
       if (stufe() > lauf.stufe) { lauf.stufe = stufe(); hinweis(t('spiel.schneller'), feld.clientWidth / 2, feld.clientHeight * 0.45, false, true); }
       if (lauf.rest <= 0) spielEnde('zeit');
     }, 100);
@@ -1037,11 +1094,12 @@
   });
   /* Messhaken: stellt ruhende Ballone an feste Stellen (Mitte in Feldpixeln) und gibt sie zurück. */
   window.__spiel = {
-    SPIEL, UMKREIS,
+    SPIEL, UMKREIS, PLAN, planen, wuerfeln, planWert,
+    plan: () => lauf && lauf.plan.map((e) => ({ t: e.t, typ: e.typ })),
     stand: () => lauf && { punkte: lauf.punkte, rest: lauf.rest, weggesprengt: lauf.weggesprengt },
     aufstellen(liste) {
       if (!lauf) return [];
-      clearTimeout(lauf.spawn); lauf.vasco = 99; feld.textContent = '';
+      clearTimeout(lauf.spawn); feld.textContent = '';
       return liste.map((e) => {
         const b = ballonBauen(artVon(e.typ)), w = e.w || 60;
         b.style.setProperty('--w', w + 'px'); b.style.animation = 'none'; b.style.bottom = 'auto';
