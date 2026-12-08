@@ -1,5 +1,5 @@
 /* Datenzugriff K12 live (public/, A-291.16). Standard: echte Datenbank (daten-supabase.js, Supabase BewerbKlick, Schema geburtstag).
-   Nur mit ?daten=lokal in der Adresse gilt localStorage dieses Browsers (Tests ohne Datenbank, nichts geht ins Netz; die Rangliste zeigt dann Beispiele).
+   Nur mit ?daten=lokal in der Adresse gilt localStorage dieses Browsers (Tests ohne Datenbank, nichts geht ins Netz; die Rangliste zeigt dann Beispiele aus BEISPIELE).
    Vertrag beider Seiten: Dateikopf von daten-supabase.js (Stand 2026-12-02). Zusätzlich nur auf dem Gerät: merkName, zugesagt, absage.eigene().
    Die Frist der Runden (28.01.2027 23:59, Zürich) prüft live die Datenbank mit ihrer eigenen Uhr; fristVorbei() steuert nur die Anzeige.
    Die E-Mail liegt nur in der Zusage (Datenbank), nie in merkName, zugesagt, der Adresse der Seite oder der Konsole. Löschung: Februar 2027. */
@@ -20,6 +20,22 @@
   const fristVorbei = () => Date.now() > FRIST_MS;
   const lies = (k, leer) => { try { return JSON.parse(localStorage.getItem(k)) || leer; } catch (_) { return leer; } };
   const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* Speicher gesperrt */ } };
+
+  /* Nur ?daten=lokal: erfundene Beispiele füllen die Rangliste der Vorschau, jeder mit «Beispiel» markiert (A-690 von spiel.js hierher, damit
+     der eigene Platz lokal gleich gerechnet wird wie live). Sie liegen nie im Speicher und nie in der Datenbank; bei gleichen Punkten steht
+     die echte Runde vorne, und ein Beispiel verdeckt nie einen echten Namen. */
+  const BEISPIELE = [['Max', 214], ['Erika', 198], ['Paula', 190, false], ['Hans', 186], ['Anna', 171], ['Muster', 160], ['Lena', 149], ['Tim', 138], ['Sara', 127], ['Noah', 116], ['Mia', 105], ['Leo', 94], ['Nora', 84], ['Finn', 74], ['Emma', 64], ['Ben', 54]];
+  /* Alle Namen mit Platz (rang, nur gewertete) wie die Schritte gast, r, beste, w der Sicht: je Name und Wertung die beste Runde (JE_NAME = 1).
+     A-689: wertung nur, wenn das Gerät der Runde eine Zusage hat. */
+  function rangfolge() {
+    const je = new Map(), gaeste = new Set(lies(K.zusagen, []).map((z) => z.geraet));
+    const echt = lies(K.runden, []).map((r) => ({ name: r.name, punkte: r.punkte, t: r.t, geraet: r.geraet, wertung: !!r.geraet && gaeste.has(r.geraet), beispiel: false }));
+    const bsp = BEISPIELE.map(([name, punkte, wertung]) => ({ name, punkte, t: Infinity, wertung: wertung !== false, beispiel: true }));
+    let gewertet = 0;
+    return echt.concat(bsp).sort((a, b) => b.punkte - a.punkte || (a.beispiel - b.beispiel) || a.t - b.t)
+      .filter((r) => { const k = norm(r.name) + '|' + r.wertung + '|' + r.beispiel, n = (je.get(k) || 0) + 1; je.set(k, n); return n <= GRENZEN.JE_NAME; })
+      .map((r) => ({ ...r, rang: r.wertung ? ++gewertet : 0 }));
+  }
 
   /* ---------- lokal: gleicher Vertrag wie die Datenbank ---------- */
   const lokal = {
@@ -82,22 +98,24 @@
       schreib(K.runden, alle);
       return { gezaehlt: true };
     },
+    /* Rangliste wie die Sicht public.geb_rangliste: 10 gewertete; ungewertete nur ab den Punkten des 10. gewerteten (bei weniger als 10 alle), höchstens 10. */
     async rangliste() {
-      /* Beste zuerst; derselbe Name (ohne Beachtung von Gross und Klein) kommt höchstens GRENZEN.JE_NAME Mal (1, nur die beste Runde) vor. */
-      /* A-689: wertung wie in der Datenbank, nur wenn das Gerät der Runde eine Zusage hat. */
-      const je = new Map(), gaeste = new Set(lies(K.zusagen, []).map((z) => z.geraet));
-      let gewertet = 0;
-      return lies(K.runden, []).slice().sort((a, b) => b.punkte - a.punkte || a.t - b.t)
-        .map((r) => ({ ...r, wertung: !!r.geraet && gaeste.has(r.geraet) }))
-        .filter((r) => { const k = norm(r.name) + '|' + r.wertung, n = (je.get(k) || 0) + 1; je.set(k, n); return n <= GRENZEN.JE_NAME; })
-        .map((r) => ({ ...r, rang: r.wertung ? ++gewertet : 0 }))
-        .filter((r, _, alle) => {
-          /* wie die Sicht: 10 gewertete; ungewertete nur ab den Punkten des 10. gewerteten (bei weniger als 10 alle), höchstens 10 */
-          const zehnter = alle.find((x) => x.rang === 10);
-          return r.wertung ? r.rang <= 10 : (!zehnter || r.punkte >= zehnter.punkte);
-        })
-        .filter((r, i, liste) => r.wertung || liste.slice(0, i + 1).filter((x) => !x.wertung).length <= 10)
-        .map(({ name, punkte, wertung }) => ({ name, punkte, wertung }));
+      const alle = rangfolge();
+      const zehnter = alle.find((x) => x.rang === 10);
+      let ungewertet = 0;
+      return alle.filter((r) => (r.wertung ? r.rang <= 10 : (!zehnter || r.punkte >= zehnter.punkte) && ++ungewertet <= 10))
+        .map(({ name, punkte, wertung, beispiel }) => (beispiel ? { name, punkte, wertung, beispiel } : { name, punkte, wertung }));
+    },
+    /* A-690, wie public.geb_eigener_platz: nur wenn die beste Runde des Namens von diesem Gerät stammt; nie ein fremder Name, nie fremde Punkte. */
+    async eigenerPlatz({ geraet, name } = {}) {
+      const g = sauber(geraet), n = norm(name);
+      if (!UUID.test(g)) throw new Error('Gerätekennung fehlt oder ist ungültig.');
+      if (!n || n.length > GRENZEN.NAME || !lies(K.runden, []).some((r) => r.geraet === g && norm(r.name) === n)) return null;
+      const ich = lies(K.zusagen, []).some((z) => z.geraet === g);
+      const alle = rangfolge(), m = alle.find((r) => !r.beispiel && r.wertung === ich && norm(r.name) === n);
+      if (!m || m.geraet !== g) return null; /* nur die eigene beste Runde, nie die eines anderen Geräts unter diesem Namen (Prüfung R1 Befund 3) */
+      const darueber = m.wertung && m.rang > 1 ? alle.find((r) => r.wertung && r.rang === m.rang - 1) : null;
+      return { platz: m.wertung ? m.rang : null, punkte: m.punkte, darueber: darueber ? darueber.punkte : null, wertung: m.wertung };
     },
     async zusagenZaehlen() { return lies(K.zusagen, []).length; },
     async personenZaehlen() { return lies(K.zusagen, []).reduce((s, z) => s + 1 + z.begleitung.length, 0); }
@@ -142,7 +160,7 @@
   const absage = { eigene() { const g = geraet(); const a = lies(K.absagen, []).find((x) => x.geraet === g); return a ? String(a.name) : ''; } };
   const KK = { live, GRENZEN, emailGueltig, merkName, zugesagt, absage, geraet, FRIST_MS, fristVorbei, bereit: false };
   const anbinden = (api) => {
-    ['zusageSpeichern', 'zusageZurueckziehen', 'punkteSpeichern', 'rangliste', 'zusagenZaehlen', 'personenZaehlen', 'absageSpeichern', 'nameFrei'].forEach((f) => { KK[f] = api[f]; }); /* fehlt eine Funktion, blendet die Seite das zugehörige Feld aus */
+    ['zusageSpeichern', 'zusageZurueckziehen', 'punkteSpeichern', 'rangliste', 'zusagenZaehlen', 'personenZaehlen', 'absageSpeichern', 'nameFrei', 'eigenerPlatz'].forEach((f) => { KK[f] = api[f]; }); /* fehlt eine Funktion, blendet die Seite das zugehörige Feld aus */
     KK.bereit = true;
   };
   window.KK = KK;
@@ -159,7 +177,7 @@
         .catch(() => {
           const weg = async () => { throw new Error('Keine Verbindung. Bitte Internet prüfen und nochmals versuchen.'); };
           anbinden({ zusageSpeichern: weg, zusageZurueckziehen: weg, punkteSpeichern: weg, absageSpeichern: weg, nameFrei: async () => true,
-            rangliste: async () => [], zusagenZaehlen: async () => 0, personenZaehlen: async () => 0 });
+            rangliste: async () => [], eigenerPlatz: async () => null, zusagenZaehlen: async () => 0, personenZaehlen: async () => 0 });
           return KK; })
     : Promise.resolve().then(() => { anbinden(lokal); return KK; });
 })();

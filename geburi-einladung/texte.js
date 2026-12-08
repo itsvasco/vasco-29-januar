@@ -157,6 +157,9 @@ a 29 de janeiro em Zurique`); /* «in Züri» Vasco 2026-12-02 */ /* fester Umbr
   k('rang.hinweis', `Jede Name staht nume eimal, mit sinere beschte Rundi.`, `Each name appears once, with its best round.`, `Cada nome aparece uma vez, com a sua melhor ronda.`);
   k('rang.ausser', `usser Konkurränz`, `just for fun`, `fora de concurso`);
   k('ausser.intro', `Du spielsch usser Konkurränz, ohni Gwünn.`, `You're playing just for fun, without a prize.`, `Jogas fora de concurso, sem prémio.`);
+  /* A-690: Abstand zum Platz darüber unter der eigenen Zeile (Punkte darüber minus eigene beste Runde plus 1; bei Gleichstand bleibt die frühere Runde vorne) */
+  k('rang.abstand', `No {n} Punkt bis Platz {p}`, `{n} more points to reach place {p}`, `Faltam {n} pontos para o {p}.º lugar`);
+  k('rang.abstand1', `No 1 Punkt bis Platz {p}`, `1 more point to reach place {p}`, `Falta 1 ponto para o {p}.º lugar`);
   k('rang.du', `(du)`, `(you)`, `(tu)`);
   k('rang.liste@aria-label', `Rangliste`, `Leaderboard`, `Classificação`);
   k('rang.beispiel', `Beispiel`, `Example`, `Exemplo`);

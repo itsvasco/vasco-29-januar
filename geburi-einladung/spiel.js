@@ -919,38 +919,65 @@
     /* Nach der Runde ist man fertig: weiter zur Rangliste. */
     if (idx === BILD.spiel) zeige(BILD.rang);
   }
-  /* Rangliste: einzelne Runden, beste zuerst, in einem festen Bereich (etwa 8 Einträge sichtbar, der Rest scrollt).
-     Nur in der lokalen Vorschau (nur mit ?daten=lokal) füllen erfundene Beispiele die Liste, jeder mit «Beispiel» markiert.
-     Sie liegen nie im Speicher und nie in der Datenbank. */
-  const BEISPIELE = [['Max', 214], ['Erika', 198], ['Paula', 190, false], ['Hans', 186], ['Anna', 171], ['Muster', 160], ['Lena', 149], ['Tim', 138], ['Sara', 127], ['Noah', 116], ['Mia', 105], ['Leo', 94], ['Nora', 84], ['Finn', 74], ['Emma', 64], ['Ben', 54]];
+  /* Rangliste: die besten 10 Gäste, die kommen (A-689: dazu usser Konkurränz ab den Punkten des 10.), beste zuerst, in einem festen Bereich
+     (etwa 8 Einträge sichtbar, der Rest scrollt). Live und lokal gleich; lokal (nur ?daten=lokal) liefert daten.js erfundene Beispiele mit,
+     jeder mit «Beispiel» markiert. A-690: wer nicht in der Liste steht, sieht unter «···» die eigene Zeile mit echtem Platz und bester Runde;
+     unter der eigenen Zeile steht der Abstand zum Platz darüber (nicht bei Platz 1 und nicht usser Konkurränz). */
   const rangHinweis = () => { if ($('rang-hinweis').dataset.fehler) return; $('rang-hinweis').textContent = t('rang.hinweis'); };
+  /* Eine Zeile der Rangliste; abstand = Punkte, die zum Platz darüber fehlen (oder null). */
+  function rangZeile(ol, e, meiner, abstand) {
+    const li = document.createElement('li'); if (meiner) li.className = 'ich';
+    if (!e.wertung) li.classList.add('usser');
+    li.innerHTML = '<span class="platz"></span><span class="name"><span class="n"></span></span><span class="pkt"></span>';
+    li.querySelector('.platz').textContent = e.wertung ? String(e.platz) : '';
+    li.querySelector('.n').textContent = e.name + (meiner ? ' ' + t('rang.du') : '');
+    if (!e.wertung) { const b = document.createElement('span'); b.className = 'ausser'; b.textContent = t('rang.ausser'); li.querySelector('.name').appendChild(b); }
+    if (e.beispiel) { const b = document.createElement('span'); b.className = 'beispiel'; b.textContent = t('rang.beispiel'); li.querySelector('.name').appendChild(b); }
+    if (abstand !== null && abstand > 0) {
+      li.classList.add('mit-abstand');
+      const b = document.createElement('span'); b.className = 'abstand';
+      b.textContent = t(abstand === 1 ? 'rang.abstand1' : 'rang.abstand', { n: abstand, p: e.platz - 1 });
+      li.querySelector('.name').appendChild(b);
+    }
+    li.querySelector('.pkt').textContent = e.punkte + ' ' + t('erg.punkt');
+    ol.appendChild(li);
+    return li;
+  }
   async function zeigeRang() {
     let liste = [];
     try { liste = await KK.rangliste(); } catch (e) { $('rang-hinweis').textContent = mundart(e.message); }
     /* A-689: wertung false heisst usser Konkurränz (Gerät ohne aktuelle Zusage). Fehlt das Feld (alte Antwort), zählt die Runde. */
-    const roh = liste.map((e) => ({ name: String(e.name), punkte: Number(e.punkte), wertung: e.wertung !== false, beispiel: false }));
-    if (!KK.live) BEISPIELE.forEach(([name, punkte, wertung]) => roh.push({ name, punkte, wertung: wertung !== false, beispiel: true }));
+    const roh = liste.map((e) => ({ name: String(e.name), punkte: Number(e.punkte), wertung: e.wertung !== false, beispiel: e.beispiel === true }));
     roh.sort((a, b) => b.punkte - a.punkte || (a.beispiel ? 1 : 0) - (b.beispiel ? 1 : 0));
-    /* Derselbe Name nur einmal je Wertung (Vasco 2026-12-07, A-689); die Datenbank filtert auch, hier für ?daten=lokal. */
+    /* Derselbe Name nur einmal je Wertung (Vasco 2026-12-07, A-689); die Datenbank filtert auch. Ein Beispiel verdeckt keinen echten Namen. */
     const je = new Map();
-    const alle = roh.filter((e) => { const k = schluessel(e.name) + '|' + e.wertung, n = (je.get(k) || 0) + 1; je.set(k, n); return n <= JE_NAME; });
-    const ich = schluessel(spielerName().vorname);
+    const alle = roh.filter((e) => { const k = schluessel(e.name) + '|' + e.wertung + '|' + e.beispiel, n = (je.get(k) || 0) + 1; je.set(k, n); return n <= JE_NAME; });
+    const name = spielerName().vorname, ich = schluessel(name);
     const ol = $('rangliste'); ol.textContent = '';
     /* Plätze zählen nur gewertete Runden; usser Konkurränz steht ohne Nummer dazwischen. */
     let platz = 0;
     alle.forEach((e) => { e.platz = e.wertung ? ++platz : 0; });
-    alle.filter((e) => !e.wertung || e.platz <= (KK.live ? RANGLISTE_STELLEN : 20)).slice(0, KK.live ? 20 : 25).forEach((e) => {
-      const li = document.createElement('li'); const meiner = !e.beispiel && schluessel(e.name) === ich && e.wertung === !ausser; if (meiner) li.className = 'ich';
-      if (!e.wertung) li.classList.add('usser');
-      li.innerHTML = '<span class="platz"></span><span class="name"><span class="n"></span></span><span class="pkt"></span>';
-      li.querySelector('.platz').textContent = e.wertung ? String(e.platz) : '';
-      li.querySelector('.n').textContent = e.name + (meiner ? ' ' + t('rang.du') : '');
-      if (!e.wertung) { const b = document.createElement('span'); b.className = 'ausser'; b.textContent = t('rang.ausser'); li.querySelector('.name').appendChild(b); }
-      if (e.beispiel) { const b = document.createElement('span'); b.className = 'beispiel'; b.textContent = t('rang.beispiel'); li.querySelector('.name').appendChild(b); }
-      li.querySelector('.pkt').textContent = e.punkte + ' ' + t('erg.punkt');
-      ol.appendChild(li);
+    const punkteAuf = (p) => { const x = alle.find((e) => e.wertung && e.platz === p); return x ? x.punkte : null; };
+    let eigeneDa = false;
+    alle.filter((e) => !e.wertung || e.platz <= RANGLISTE_STELLEN).slice(0, 20).forEach((e) => {
+      const meiner = !e.beispiel && schluessel(e.name) === ich && e.wertung === !ausser;
+      if (meiner) eigeneDa = true;
+      const ueber = meiner && e.wertung && e.platz > 1 ? punkteAuf(e.platz - 1) : null;
+      rangZeile(ol, e, meiner, ueber === null ? null : ueber - e.punkte + 1);
     });
-    if (!alle.length) { const li = document.createElement('li'); li.textContent = t('rang.leer'); ol.appendChild(li); }
+    /* A-690: steht die eigene beste Runde nicht in der Liste, kommt sie unter «···» dazu. Fällt die Abfrage aus, bleibt die Liste, wie sie ist. */
+    if (!eigeneDa && ich && KK.eigenerPlatz) {
+      let mein = null;
+      try { mein = await KK.eigenerPlatz({ geraet: KK.geraet(), name }); } catch (_) { mein = null; }
+      if (mein && mein.wertung === !ausser && !ol.querySelector('li.ich')) {
+        if (ol.children.length) {
+          const l = document.createElement('li'); l.className = 'luecke'; l.setAttribute('aria-hidden', 'true'); l.textContent = '···'; ol.appendChild(l);
+        }
+        const e = { name, punkte: mein.punkte, wertung: mein.wertung, platz: mein.platz || 0, beispiel: false };
+        rangZeile(ol, e, true, mein.wertung && mein.platz > 1 && mein.darueber !== null ? mein.darueber - mein.punkte + 1 : null);
+      }
+    }
+    if (!ol.children.length) { const li = document.createElement('li'); li.textContent = t('rang.leer'); ol.appendChild(li); }
     /* Platz 1 (Vasco 2026-12-02): nur gegen die echte Rangliste, nie gegen die Beispiele der Vorschau; nur für die eigene, gespeicherte Runde vor der Frist. */
     const l1 = stand.letzte, top = liste.find((e) => e.wertung !== false); /* A-689: Platz 1 nur unter Gästen, die kommen */
     $('erg-erster').hidden = !(!ausser && l1 && l1.punkte > 0 && !l1.fehler && !fristVorbei() && top && schluessel(String(top.name)) === ich && Number(top.punkte) === l1.punkte);

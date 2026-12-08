@@ -472,6 +472,12 @@ body { font-family: var(--font-ui); font-size: var(--s-grund); font-weight: 420;
 .rangliste li.usser { height: auto; min-height: var(--zeile); padding-block: .25rem; }
 .rangliste li.usser .name { flex-direction: column; align-items: flex-start; gap: 2px; }
 .rangliste li.usser .ausser { margin-inline-start: 0; }
+/* A-690: Abstand unter dem eigenen Namen (zweizeilig wie usser Konkurränz); «···» trennt die Top 10 von der eigenen Zeile. */
+.rangliste li.mit-abstand { height: auto; min-height: var(--zeile); padding-block: .25rem; }
+.rangliste li.mit-abstand .name { flex-direction: column; align-items: flex-start; gap: 2px; }
+.rangliste li.mit-abstand .n, .rangliste li.mit-abstand .abstand { max-width: 100%; } /* Prüfung R1 Befund 1: in der Spalte kürzt «…» nur mit Breitengrenze */
+.rangliste .abstand { font-size: .8125rem; font-weight: 600; line-height: 1.2; white-space: normal; }
+.rangliste li.luecke { display: block; height: auto; padding-block: .125rem; text-align: center; letter-spacing: .3em; font-weight: 900; color: var(--farbe); }
 .rangliste .name { display: flex; align-items: center; overflow: visible; min-width: 0; }
 .rangliste .name .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #spiel-lead summary { color: var(--farbe); padding-inline: 0; }

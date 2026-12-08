@@ -1,4 +1,4 @@
-// Datenzugriff Geburtstagseinladung: Supabase (BewerbKlick, Schema geburtstag) über die REST-Sichten und zwei RPC.
+// Datenzugriff Geburtstagseinladung: Supabase (BewerbKlick, Schema geburtstag) über die REST-Sichten und RPC (geb_absage_speichern, geb_name_frei, geb_eigener_platz).
 // Der Schlüssel ist der öffentliche Publishable Key (für Browser vorgesehen, kein Geheimnis).
 // Gleiche Signaturen wie das localStorage-Gegenstück in daten.js. Fehler sind Exceptions mit deutscher Meldung.
 // Vertrag (Stand 2026-12-02, K12 live, Migration supabase/migrations/20261202_k12_live.sql):
@@ -19,6 +19,9 @@
 //     offene Mails an Personen, die Platz 1 verloren haben.
 //   rangliste()      Top 10 gewerteter Namen [{name, punkte, wertung}], je Name und Wertung die beste Runde; dazu Runden
 //                    usser Konkurränz (wertung false: Gerät ohne aktuelle Zusage), A-689
+//   eigenerPlatz({geraet, name}) → {platz, punkte, darueber, wertung} oder null (A-690, RPC geb_eigener_platz): eigener Platz
+//                    (null usser Konkurränz), eigene beste Runde, Punkte des Platzes direkt darüber (null bei Platz 1 und usser
+//                    Konkurränz). null, wenn die beste Runde dieses Namens nicht von diesem Gerät stammt. Nie ein fremder Name.
 //   zusagenZaehlen() Zahl der Zusagen;  personenZaehlen() Zahl der Personen (Zusagen plus Begleiter)
 //   Namen sind öffentlich nur in der Rangliste. Zusagen und Absagen liest Vasco im Supabase-Dashboard
 //   (geburtstag.uebersicht, geburtstag.absagen_uebersicht).
@@ -108,6 +111,14 @@ export async function punkteSpeichern({ name, punkte, geraet } = {}) {
 export async function rangliste() {
   const antwort = await anfrage('/geb_rangliste?select=name,punkte,wertung');
   return (await antwort.json()).map(({ name, punkte, wertung }) => ({ name, punkte, wertung: wertung !== false }));
+}
+
+export async function eigenerPlatz({ geraet, name } = {}) {
+  const antwort = await anfrage('/rpc/geb_eigener_platz', { method: 'POST', headers: json, body: JSON.stringify({ geraet: sauber(geraet), name: sauber(name) }) });
+  const [z] = await antwort.json();
+  if (!z) return null;
+  const zahl = (w) => (w === null || w === undefined ? null : Number(w));
+  return { platz: zahl(z.platz), punkte: Number(z.punkte), darueber: zahl(z.punkte_darueber), wertung: z.wertung !== false };
 }
 
 export async function zusagenZaehlen() {
