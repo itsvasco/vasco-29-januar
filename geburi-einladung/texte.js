@@ -15,6 +15,7 @@
   /* ---------- Seite, Kopf, Fuss ---------- */
   k('titel', `Einladung: Vasco wird 35`, `Vasco turns 35`, `O Vasco faz 35 anos`);
   k('beschreibung', `Bring dini Fründe mit! Vasco fiirt sin Geburtstag mit emene Töggeli-Turnier am legendäre Käsekick im TFCZ. Fritig, 29. Januar.`, `I'm celebrating my 35th birthday on 29 January 2027. Come along.`, `Festejo os meus 35 anos a 29 de janeiro de 2027. Aparece.`);
+  k('laeuft', `Momänt …`, `Hold on …`, `Espera …`); /* auf dem Knopf, solange seine Anfrage läuft */
   k('zurueck', `Zrugg`, `Back`, `Voltar`);
   k('weiter', `Witer`, `Next`, `Seguinte`);
   k('kopf.datum', `29. Januar`, `29 January`, `29 de janeiro`);
@@ -48,14 +49,26 @@ a 29 de janeiro em Zurique`); /* «in Züri» Vasco 2026-12-02 */ /* fester Umbr
   k('teil.gesendet', `Dini Zuesag isch gschickt. Name und Lüüt chasch no ändere.`, `Your reply has been sent. You can still change name and guests.`, `A tua resposta já foi enviada. Ainda podes alterar o nome e os convidados.`);
   k('name.vorname', `Din Vorname`, `Your first name`, `O teu nome próprio`);
   k('name.fehlt', `Gib din Vorname ii.`, `Enter your first name.`, `Indica o teu nome próprio.`);
-  k('name.vergeben', `De Name git's scho. Schriib no din Nachname oder es Initial dezue, zum Bispiil Sara M.`, `This name is already taken. Add your surname or an initial, for example Sara M.`, `Este nome já existe. Junta o teu apelido ou uma inicial, por exemplo Sara M.`); /* Vasco 2026-12-02 */
+  k('name.vergeben', `De Name git's scho. Bisch nöd du das? Dänn schriib no din Nachname oder es Initial dezue, zum Bispiil Sara M.`, `This name is already taken. Not you? Then add your surname or an initial, for example Sara M.`, `Este nome já existe. Não és tu? Então junta o teu apelido ou uma inicial, por exemplo Sara M.`); /* Vasco 2026-12-02 */
   k('name.lang', `Din Name dörf höchstens {max} Zeiche ha.`, `Your name can have {max} characters at most.`, `O teu nome pode ter no máximo {max} carateres.`);
   k('email.label', `Dini E-Mail`, `Your email`, `O teu e-mail`);
   k('email.bekannt', `Dini E-Mail han ich scho. Füll s'Fäld nume us, wänn du sie ändere wotsch.`, `I already have your email. Only fill this in if you want to change it.`, `Já tenho o teu e-mail. Preenche só se o quiseres mudar.`);
   k('email.fehlt', `Gib dini E-Mail-Adrässe ii.`, `Enter your email address.`, `Indica o teu e-mail.`);
+  k('email.nomal', `Dini Zuesag isch nüme aktiv. Gib dini E-Mail nomal ii.`, `Your sign-up is no longer active. Enter your email again.`, `A tua inscrição já não está ativa. Escreve outra vez o teu e-mail.`); /* A-291.19: auf einem anderen Gerät zurückgezogen */
   k('email.falsch', `Die E-Mail-Adrässe isch nöd komplett. Es Bispiil: erika@example.com`, `This email address isn't complete. Example: erika@example.com`, `Este e-mail não está completo. Exemplo: erika@example.com`);
-  k('email.vergeben', `Die E-Mail isch scho aagmäldet. Hesch s'Handy gwächslet? Mäld di bi Vasco.`, `This email is already signed up. Did you switch phones? Contact Vasco.`, `Este e-mail já está inscrito. Mudaste de telemóvel? Fala com o Vasco.`);
+  k('email.vergeben', `Die E-Mail isch scho aagmäldet.`, `This email is already signed up.`, `Este e-mail já está inscrito.`);
   k('email.lang', `D'E-Mail-Adrässe dörf höchstens {max} Zeiche ha.`, `The email address can have {max} characters at most.`, `O e-mail pode ter no máximo {max} carateres.`);
+  /* A-291.19 (Vasco 2026-12-24): mit dem Vornamen zurück ins Profil, vom Start und von «Name vergeben» und «E-Mail vergeben» */
+  k('wieder.knopf', `Ich bi scho aagmäldet`, `I'm already signed up`, `Já me inscrevi`);
+  k('wieder.kurz', `Bi aagmäldet`, `I'm signed up`, `Já me inscrevi`); /* Start unter 375 px: Platz neben «Witer» */
+  k('wieder.titel', `Zrugg zu dim Billett`, `Back to your ticket`, `Voltar ao teu bilhete`);
+  k('wieder.text', `Gib de Vorname ii, wo du bi de Aamäldig gschribe hesch.`, `Enter the first name you signed up with.`, `Escreve o nome com que te inscreveste.`);
+  k('wieder.senden', `Billett zeige`, `Show my ticket`, `Mostrar o bilhete`);
+  k('wieder.unbekannt', `Under dem Name isch niemert aagmäldet. Hesch no en Nachname oder es Initial gschribe?`, `Nobody is signed up under this name. Did you add a surname or an initial?`, `Ninguém está inscrito com este nome. Juntaste o apelido ou uma inicial?`);
+  k('wieder.neu', `Jetzt aamälde`, `Sign up now`, `Inscrever-me agora`);
+  k('wieder.belegt', `Uf dem Gerät isch scho öpper anders aagmäldet. Gib dä Name ii.`, `Someone else is already signed up on this device. Enter that name.`, `Já há outra pessoa inscrita neste dispositivo. Escreve esse nome.`);
+  k('wieder.zuviel', `Z'vill Versüech. Probier's i 10 Minute nomal.`, `Too many attempts. Try again in 10 minutes.`, `Demasiadas tentativas. Tenta outra vez daqui a 10 minutos.`);
+  k('wieder.fehler', `Das het nöd klappet. Probier's spöter nomal.`, `That didn't work. Try again later.`, `Não funcionou. Tenta mais tarde.`);
   /* Mitglied TFCZ (Vasco 2026-12-02): einmal je Zusage, gilt für die ganze Gruppe */
   k('mitglied.label', `Ich bi Mitglied im TFCZ`, `I'm a TFCZ member`, `Sou sócio do TFCZ`);
   k('ticket.datum', `29. Januar 2027`, `29 January 2027`, `29 de janeiro de 2027`);
@@ -110,6 +123,12 @@ a 29 de janeiro em Zurique`); /* «in Züri» Vasco 2026-12-02 */ /* fester Umbr
   /* ---------- Absage ---------- */
   k('absage.ueber', `Abpfiff`, `Full time`, `Apito final`);
   k('absage.titel', `Schad. Ich bi am Bode.`, `Ouch. I'm devastated.`, `Que pena. Estou de rastos.`);
+  /* A-291.19: Der Rückzug ist gescheitert, die Zusage gilt noch. Der Titel darf dann nicht nach angekommener Absage klingen. */
+  k('absage.ueber.offen', `Nachspielziit`, `Stoppage time`, `Tempo de compensação`);
+  k('absage.titel.offen', `Du bisch no aagmäldet.`, `You're still signed up.`, `A tua inscrição continua ativa.`);
+  /* Ohne klare Antwort (Netz weg, Zeitlimit) kann der Rückzug gespeichert sein: weder Zusage noch Absage behaupten. */
+  k('absage.titel.unklar', `Kei klari Antwort.`, `No clear answer.`, `Sem resposta clara.`);
+  k('absage.fehler.unklar', `Ich weiss nöd, öb dini Absag aacho isch: {fehler}`, `I can't tell if your "no" went through: {fehler}`, `Não sei se o teu "não" chegou: {fehler}`);
   k('absage.foto@alt', `Vasco neigt de Chopf und luegt truurig, mit emene schwarze Plüschvogel um de Hals.`, `Vasco tilts his head and looks sad, with a black plush bird around his neck.`, `O Vasco inclina a cabeça e olha triste, com um pássaro de peluche preto ao pescoço.`);
   k('absage.lead', `Ich hät dich so gern debi gha. Schriib din Name ane, dänn weiss ich, wer mich im Stich laht.`, `I really wanted you there. Leave your name so I know who's abandoning me.`, `Queria mesmo que estivesses lá. Deixa o teu nome para eu saber quem me abandona.`);
   k('absage.knopf', `Ich han mer's anders überleit`, `I've changed my mind`, `Mudei de ideias`);

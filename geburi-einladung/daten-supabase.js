@@ -1,19 +1,29 @@
-// Datenzugriff Geburtstagseinladung: Supabase (BewerbKlick, Schema geburtstag) über die REST-Sichten und RPC (geb_absage_speichern, geb_name_frei, geb_eigener_platz).
+// Datenzugriff Geburtstagseinladung: Supabase (BewerbKlick, Schema geburtstag) über die REST-Sichten und RPC (geb_absage_speichern, geb_name_frei, geb_eigener_platz, geb_profil_verbinden, geb_absage_loeschen).
 // Der Schlüssel ist der öffentliche Publishable Key (für Browser vorgesehen, kein Geheimnis).
 // Gleiche Signaturen wie das localStorage-Gegenstück in daten.js. Fehler sind Exceptions mit deutscher Meldung.
-// Vertrag (Stand 2026-12-02, K12 live, Migration supabase/migrations/20261202_k12_live.sql):
+// Vertrag (Stand 2026-12-24, K12 live, Migrationen supabase/migrations/20261202_k12_live.sql bis 20261224_wieder_anmelden.sql):
 //   geraet = geheimes Gerätetoken, UUID v4, einmal je Gerät erzeugt und lokal abgelegt, nie angezeigt.
-//     Die Datenbank speichert nur seinen SHA-256. Es zählt die neueste Zeile je Gerät.
+//     Die Datenbank speichert nur seinen SHA-256. Es zählt die neueste Zeile je Gerät. Verbundene Geräte (profilVerbinden) zählen als eines.
 //   zusageSpeichern({geraet, name, email?, begleitung, mitglied?, sprache?, nachname?}) → Personen gesamt (Zahl)
 //     email Pflicht bei einer neuen Zusage; ohne Angabe übernimmt die Datenbank die Adresse der bisherigen Zusage
 //     desselben Geräts. mitglied gilt für die ganze Zusage. Wirft «Dieser Name ist schon vergeben.», wenn ein anderes
 //     Gerät mit demselben Vornamen zugesagt hat (Gross und Klein egal).
 //     Wirft «Diese E-Mail ist schon angemeldet.» (email_vergeben), wenn ein anderes Gerät mit aktiver Zusage dieselbe
 //     Adresse trägt (Gross und Klein, Leerzeichen am Rand egal); dasselbe Gerät darf sie behalten (A-685).
-//   zusageZurueckziehen({geraet, name}) → Personen gesamt (Zahl); die Datenbank leert dabei die E-Mail.
+//     Wirft «Die Zusage braucht eine E-Mail.» (email_fehlt), wenn die E-Mail fehlt und es keine aktive Zusage mehr gibt, zum Beispiel weil ein
+//     verbundenes Gerät zurückgezogen hat.
+//   zusageZurueckziehen({geraet, name, signal?}) → Personen gesamt (Zahl) oder null, wenn nur die Zählung scheitert; die Datenbank leert dabei die E-Mail.
 //   Pro Gerät eine Änderung pro 5 Sekunden (sonst «zu schnell»), höchstens 50 Änderungen.
 //   absageSpeichern({geraet, name}) → true; Absage ohne Zusage mit Vorname, eine Zeile je Gerät, Drosselung wie oben.
 //   nameFrei({geraet, name}) → true oder false
+//   profilVerbinden({geraet, name, bisher, signal?}) → {vorname, begleitung, mitglied} oder null (A-291.19, RPC geb_profil_verbinden):
+//     verbindet den Kandidaten geraet (frische UUID, noch nie benutzt) mit der aktiven Zusage unter diesem Vornamen (Gross und Klein,
+//     Leerzeichen am Rand egal). bisher = heutige Kennung, sie bleibt unverändert. Erst KK.geraetUebernehmen(geraet) macht den Kandidaten zur
+//     Kennung; geht die Antwort verloren, wird er verworfen. null: keine aktive Zusage unter dem Namen. Wirft «Dieses Gerät hat schon eine
+//     andere Zusage.» (geraet_belegt, geprüft an bisher) und «zu schnell» ab dem 11. Versuch in 10 Minuten. signal bricht die Anfrage ab
+//     («Keine Verbindung»). Gibt nie E-Mail oder Gerätekennung zurück.
+//     Meldet sich nach dem Zurückziehen jemand unter anderem Vornamen an, löst die Datenbank die Verbindungen.
+//   absageLoeschen({geraet}) → true (RPC geb_absage_loeschen): räumt nach der Übernahme die Absage der bisherigen Kennung weg.
 //   punkteSpeichern({name, punkte, geraet?}) → {gezaehlt: true|false}; false nach der Frist 28.01.2027 23:59
 //     (Uhr der Datenbank). Danach stösst das Modul die Edge Function platz1-mail an (ohne Inhalt): sie sendet
 //     offene Mails an Personen, die Platz 1 verloren haben.
@@ -30,6 +40,8 @@ const URL_REST = BASIS + '/rest/v1';
 const URL_MAIL = BASIS + '/functions/v1/platz1-mail';
 const SCHLUESSEL = 'sb_publishable_k5J8LOA6I0qxgy2S5dFiMQ_kmxc9URp';
 
+const KEIN_NETZ = 'Keine Verbindung. Bitte Internet prüfen und nochmals versuchen.';
+
 async function anfrage(pfad, optionen = {}) {
   let antwort;
   try {
@@ -38,7 +50,7 @@ async function anfrage(pfad, optionen = {}) {
       headers: { apikey: SCHLUESSEL, Authorization: 'Bearer ' + SCHLUESSEL, ...(optionen.headers || {}) },
     });
   } catch {
-    throw new Error('Keine Verbindung. Bitte Internet prüfen und nochmals versuchen.');
+    throw new Error(KEIN_NETZ);
   }
   if (antwort.ok) return antwort;
   let text = '';
@@ -48,8 +60,10 @@ async function anfrage(pfad, optionen = {}) {
   if (/name_vergeben/.test(text)) throw new Error('Dieser Name ist schon vergeben.');
   if (/zu_schnell/.test(text)) throw new Error('Das ging zu schnell. Bitte kurz warten und nochmals versuchen.');
   if (/zu_viele.*Geraet/.test(text)) throw new Error('Diese Zusage wurde zu oft geändert.');
+  if (/geraet_belegt/.test(text)) throw new Error('Dieses Gerät hat schon eine andere Zusage.');
   if (/geraet_ungueltig/.test(text)) throw new Error('Gerätekennung fehlt oder ist ungültig.');
-  if (/email_fehlt|zusagen_email/.test(text)) throw new Error('Die Eingabe ist ungültig (Name, E-Mail oder Begleitung prüfen).');
+  if (/email_fehlt/.test(text)) throw new Error('Die Zusage braucht eine E-Mail.');
+  if (/zusagen_email/.test(text)) throw new Error('Die Eingabe ist ungültig (Name, E-Mail oder Begleitung prüfen).');
   if (/check constraint|23514|eingabe_ungueltig/.test(text)) throw new Error('Die Eingabe ist ungültig (Name oder Begleitung prüfen).');
   throw new Error('Das Speichern hat nicht geklappt (Fehler ' + antwort.status + '). Bitte später nochmals versuchen.');
 }
@@ -76,8 +90,9 @@ export async function zusageSpeichern({ geraet, name, email, begleitung = [], mi
   return zusageEintragen(koerper);
 }
 
-export async function zusageZurueckziehen({ geraet, name } = {}) {
-  return zusageEintragen({ geraet: sauber(geraet), name: sauber(name), begleitung: [], zusage: false });
+export async function zusageZurueckziehen({ geraet, name, signal } = {}) {
+  await anfrage('/geb_zusage', { method: 'POST', signal, headers: { ...json, Prefer: 'return=minimal' }, body: JSON.stringify({ geraet: sauber(geraet), name: sauber(name), begleitung: [], zusage: false }) });
+  return personenZaehlen(signal).catch(() => null); /* zurückgezogen ist schon: scheitert nur die Zählung, ist das kein Fehler */
 }
 
 export async function absageSpeichern({ geraet, name } = {}) {
@@ -88,6 +103,20 @@ export async function absageSpeichern({ geraet, name } = {}) {
 export async function nameFrei({ geraet, name } = {}) {
   const antwort = await anfrage('/rpc/geb_name_frei', { method: 'POST', headers: json, body: JSON.stringify({ geraet: sauber(geraet), name: sauber(name) }) });
   return (await antwort.json()) === true;
+}
+
+export async function profilVerbinden({ geraet, name, bisher, signal } = {}) {
+  let z;
+  try {
+    const antwort = await anfrage('/rpc/geb_profil_verbinden', { method: 'POST', headers: json, signal, body: JSON.stringify({ geraet: sauber(geraet), name: sauber(name), bisher: sauber(bisher) }) });
+    [z] = await antwort.json().catch(() => { throw new Error(KEIN_NETZ); });
+  } catch (e) { throw signal && signal.aborted ? new Error(KEIN_NETZ) : e; }
+  return z ? { vorname: z.vorname, begleitung: Array.isArray(z.begleitung) ? z.begleitung : [], mitglied: z.mitglied === true } : null;
+}
+
+export async function absageLoeschen({ geraet } = {}) {
+  await anfrage('/rpc/geb_absage_loeschen', { method: 'POST', headers: json, body: JSON.stringify({ geraet: sauber(geraet) }) });
+  return true;
 }
 
 /* Stösst den Versand an. Ohne Kopfzeilen und ohne Inhalt (einfache Anfrage, kein CORS-Vorlauf); die Antwort zählt nicht. */
@@ -127,8 +156,8 @@ export async function zusagenZaehlen() {
   return Number(zeilen[0] ? zeilen[0].zahl : 0);
 }
 
-export async function personenZaehlen() {
-  const antwort = await anfrage('/geb_zusagen_zahl?select=personen');
+export async function personenZaehlen(signal) {
+  const antwort = await anfrage('/geb_zusagen_zahl?select=personen', { signal });
   const zeilen = await antwort.json();
   return Number(zeilen[0] ? zeilen[0].personen : 0);
 }

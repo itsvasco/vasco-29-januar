@@ -138,8 +138,9 @@ body { font-family: var(--font-ui); font-size: var(--s-grund); font-weight: 420;
 .feld__fehler { margin: 0; color: var(--farbe); font-weight: 750; font-size: .875rem !important; line-height: 1.3 !important; }
 .feld__fehler:empty { display: none; }
 .feld__fehler:not(:empty)::before { content: "■ "; }
-/* Teilnahme (Vasco 2026-12-01: «muss rot leuchten»): die Meldung steht rot und gross genug für Rot auf Creme (19 px, fett: grosse Schrift, 3:1 verlangt, 4.26 gerechnet). */
-.plakat--teil .felder .feld__fehler, .plakat--teil #senden-fehler { color: var(--k12-rot); font-family: var(--font-display); font-stretch: 75%; font-weight: 850; font-size: 1.1875rem !important; line-height: 1.15 !important; }
+.feld__fehler[hidden] { display: none; }
+/* Teilnahme (Vasco 2026-12-01: «muss rot leuchten»): die Meldung steht rot und gross genug für Rot auf Creme (19 px, fett: grosse Schrift, 3:1 verlangt, 4.26 gerechnet). Gleich auf der Absage, dort auf Tinte 3.8. */
+.plakat--teil .felder .feld__fehler, .plakat--teil #senden-fehler, .plakat--absage .feld__fehler { color: var(--k12-rot); font-family: var(--font-display); font-stretch: 75%; font-weight: 850; font-size: 1.1875rem !important; line-height: 1.15 !important; }
 
 /* Während spiel.js Höhen und Breiten misst (reserviere(), passe()), gilt kein Übergang: sonst zählt im selben Bild noch der alte Wert. */
 .story.misst, .story.misst * { transition: none !important; }
@@ -175,11 +176,14 @@ body { font-family: var(--font-ui); font-size: var(--s-grund); font-weight: 420;
 .story .btn--still { background: none; border-color: transparent; color: var(--farbe); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; padding-inline: var(--space-2xs); }
 .story .btn--still:hover:where(:not(:disabled)) { background: none; color: var(--farbe); border-color: transparent; text-decoration-thickness: 3px; }
 .story .btn--symbol { background: transparent; color: var(--farbe); border: var(--border-w) solid var(--farbe); }
-.story .btn:disabled { opacity: 1; background: transparent; color: var(--farbe); border-color: color-mix(in srgb, var(--farbe) 45%, var(--grund)); }
+.story .btn:is(:disabled, [aria-disabled="true"]) { opacity: 1; background: transparent; color: var(--farbe); border-color: color-mix(in srgb, var(--farbe) 45%, var(--grund)); }
 .story:has(#s4:not([hidden])):not(.ja-gewaehlt) #weiter { background: transparent; border-color: color-mix(in srgb, var(--farbe) 45%, var(--grund)); color: var(--farbe); opacity: 1; }
 .story .btn--mit-symbol .symbol { stroke-width: 2.5; }
+/* Anfrage läuft: «Momänt …» auf einer Zeile, ohne Pfeil */
+.story .fuss__knoepfe #weiter[aria-disabled="true"] { white-space: nowrap; }
+#weiter[aria-disabled="true"] .symbol { display: none; }
 /* Versalien nur für kurze Beschriftungen (k09-versalien-nur-kurz): Fuss, Ja und Nei, «Abgmacht». Knöpfe im Inhalt in normaler Schreibung, schmal und fett. */
-.story .bild .btn:not(.tipp, .btn--mitte) { text-transform: none; letter-spacing: 0; font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: 1.1875rem; }
+.story .bild .btn:not(.tipp, .btn--mitte), .wieder__tat .btn { text-transform: none; letter-spacing: 0; font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: 1.1875rem; }
 .story .fuss__knoepfe .btn { letter-spacing: .02em; font-size: 1rem; white-space: nowrap; }
 .fuss__haupt { min-width: 0; }
 .fuss__haupt .btn { padding-inline: var(--space-sm); min-width: 0; }
@@ -338,6 +342,9 @@ body { font-family: var(--font-ui); font-size: var(--s-grund); font-weight: 420;
 /* Absage ohne vorherige Zusage (Runde 3, Punkt 15): Feld für den Vornamen und ein Knopf mit Kante; die gefüllte Tat der Seite bleibt «Ich han mer's anders überleit» im Fuss. */
 .felder[hidden], .intro__preis[hidden] { display: none; }
 .absage__form { max-width: none; }
+/* Rückzug gescheitert (A-291.19): ohne Foto und Text, damit Meldung, Feld und Knopf auch bei 320 px ohne Rollen im Bild stehen. */
+.absage--offen .kopfgruppe > * { min-height: 0 !important; } /* kein Loch zwischen Titel und Meldung */
+.absage--offen :is(.foto-frei, .gruppe:has(> #absage-lead)) { display: none; }
 .absage__spiel[hidden] { display: none; } /* A-689 */
 /* A-689, Vasco 2026-12-08: «das muss mehr ins Augenschein rücken». Rahmen in der Tat-Farbe, Knopf gerahmt; die einzige Hauptaktion bleibt im Fuss. */
 .absage__spiel { border: 3px solid var(--tat); padding: var(--space-sm); gap: var(--space-sm); }
@@ -531,7 +538,7 @@ dialog.lichtkasten .lichtkasten__fuss, dialog.lichtkasten .lichtkasten__titel, d
   .bild:not([hidden]) .plan__schritt:nth-child(3) .plan__nr { animation-delay: 120ms; }
   .bild:not([hidden]) .plan__schritt:nth-child(4) .plan__nr { animation-delay: 180ms; }
   .abriss.reisst { animation: plakat-druck 520ms cubic-bezier(.2, .8, .2, 1) both; }
-  .feld.ruettelt { animation: ruettelt 320ms ease-in-out; }
+  .feld.ruettelt, .feld__fehler.ruettelt { animation: ruettelt 320ms ease-in-out; }
   .spielfeld::before { animation: zieht-links 60s linear infinite; will-change: transform; }
   .spielfeld::after { animation: zieht-rechts 96s linear infinite; will-change: transform; }
 }
@@ -608,3 +615,34 @@ dialog.lichtkasten .lichtkasten__titel { display: none; }
 /* Käsekick (Vasco 2026-12-02: «das spacing ist hier komisch»): die Fotos wachsen mit der Höhe, der Rest verteilt sich gleichmässig über die ganze Seite statt unten ein leeres Loch zu lassen. */
 .plakat--kaese .bilderfolge { --folge-h: clamp(9rem, 36cqh, 20rem); }
 .plakat--kaese .bild__text { min-height: 100%; align-content: space-between; box-sizing: border-box; }
+
+/* ---------- Schon angemeldet (A-291.19, Vasco 2026-12-24) ----------
+   Zweitrangig neben «Witer»: Textlink im Fuss des Starts, gerahmter Knopf unter dem Fehler auf der Teilnahme.
+   Das Fenster steht immer in Creme, auch über dem orangen Start: das Rot des Fehlers braucht den hellen Grund. */
+#wieder[hidden], #name-wieder[hidden], #email-wieder[hidden], #wieder-neu[hidden], .mehr-zeile:has(> .btn[hidden]) { display: none; }
+/* min-width: reserviere() (spiel.js) setzt sonst die breiteste Sprache als Mindestmass und schiebt «Witer» aus dem Fuss. */
+.story .fuss__knoepfe #wieder { flex: 0 1 auto; min-width: 0 !important; padding-inline: 0; white-space: normal; text-transform: none; font-family: var(--font-display); font-stretch: 75%; font-weight: 750; font-size: 1.125rem; line-height: 1.3; letter-spacing: 0; text-underline-offset: .2em; }
+.story .fuss__knoepfe:has(> #wieder:not([hidden])) .fuss__haupt { flex: none; }
+/* «Witer» bleibt überall gleich breit und am selben Ort. Der Link weicht: bis 384 px kleiner, unter 375 px mit kürzerem Text, immer eine Zeile. */
+.wieder__kurz { display: none; }
+@media (max-width: 24rem) { .story .fuss__knoepfe #wieder { font-size: 1.0625rem; white-space: nowrap; } }
+@media (max-width: 23.4rem) { .wieder__lang { display: none; } .wieder__kurz { display: inline; } .story .fuss__knoepfe #wieder { font-size: 1rem; } }
+/* Unter «Name vergeben» folgt der Knopf direkt: keine Höhe für die längste Sprache frei halten. */
+.feld:has(> .mehr-zeile > .btn:not([hidden])) .feld__fehler { min-height: 0 !important; }
+dialog.wieder {
+  --grund: var(--gc-grund); --farbe: var(--gc-farbe); --stark: var(--gc-stark); --tat: var(--gc-tat); --tat-schrift: var(--gc-tat-schrift); --fokus: var(--gc-tat);
+  --surface-overlay: var(--grund); --surface-raised: var(--grund); --ink: var(--farbe); --ink-muted: var(--farbe); --border-strong: var(--farbe);
+  --accent-soft: color-mix(in srgb, var(--farbe) 14%, var(--grund)); --surface-state: color-mix(in srgb, var(--farbe) 14%, transparent); --focus: var(--fokus);
+  color: var(--farbe); background: var(--grund); border: 3px solid var(--k12-tinte); padding: 1.25rem; width: min(22.375rem, calc(100vw - 2rem)); margin-block: min(14dvh, 7rem) auto; max-height: calc(100dvh - min(14dvh, 7rem) - 1rem); overflow-y: auto;
+}
+@media (max-height: 40rem) { dialog.wieder { margin-block-start: 1rem; max-height: calc(100dvh - 2rem); padding: 1rem; gap: var(--space-sm); } }
+/* Desktop: über der Seite im Handyformat statt zwischen Seite und QR-Karte (halbe QR-Karte 19 rem plus Lücke 2.5 rem). */
+@media (min-width: 44rem) and (min-height: 34rem) { html.desktop dialog.wieder { translate: -10.75rem 0; } }
+dialog.wieder::backdrop { background: color-mix(in srgb, var(--k12-tinte) 72%, transparent); }
+dialog.wieder .fenster__kopf { align-items: flex-start; }
+dialog.wieder .titel { font-size: 2.25rem; }
+dialog.wieder .fenster__zu { border-width: 0; margin: -.375rem -.5rem 0 0; }
+dialog.wieder #wieder-text { font-size: var(--s-grund); line-height: 1.4; }
+dialog.wieder .feld__fehler { color: var(--k12-rot); font-family: var(--font-display); font-stretch: 75%; font-weight: 850; font-size: 1.1875rem !important; line-height: 1.15 !important; }
+.wieder__tat { display: grid; gap: var(--space-sm); }
+.wieder__tat .btn { min-height: 3rem; }

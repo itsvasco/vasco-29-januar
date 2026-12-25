@@ -67,6 +67,7 @@
     'Diese Zusage wurde zu oft geändert.': 'fe.zuoft',
     'Gerätekennung fehlt oder ist ungültig.': 'fe.geraet',
     'Dieser Name ist schon vergeben.': 'name.vergeben',
+    'Dieses Gerät hat schon eine andere Zusage.': 'wieder.belegt',
     'Diese E-Mail ist schon angemeldet.': 'email.vergeben',
     'Keine Verbindung. Bitte Internet prüfen und nochmals versuchen.': 'fe.verbindung'
   };
@@ -221,12 +222,14 @@
     return '';
   }
   /* Die E-Mail der ersten Person ist Pflicht. Hat dieses Gerät schon zugesagt, darf das Feld leer bleiben: die gespeicherte Adresse bleibt stehen (daten.js). */
-  const emailFreiwillig = () => !!stand.gesendet;
+  /* emailNoetig: die Datenbank kennt keine aktive Zusage mehr (auf einem verbundenen Gerät zurückgezogen, A-291.19), die Adresse ist dort gelöscht. */
+  let emailNoetig = false;
+  const emailFreiwillig = () => !!stand.gesendet && !emailNoetig;
   /* Befund 1 (A-685 Runde 1): «E-Mail schon angemeldet» bleibt stehen, solange das Feld dieselbe Adresse hat (wie beim Namen). */
   let emailVergeben = '';
   function pruefeEmail(v) {
     v = v.trim();
-    if (!v) return emailFreiwillig() ? '' : t('email.fehlt');
+    if (!v) return emailFreiwillig() ? '' : t(emailNoetig ? 'email.nomal' : 'email.fehlt');
     if (v.length > EMAIL_MAX) return t('email.lang', { max: EMAIL_MAX });
     if (!KK.emailGueltig(v)) return t('email.falsch');
     return emailVergeben && schluessel(v) === emailVergeben ? t('email.vergeben') : '';
@@ -242,6 +245,17 @@
   function feldFehler(feldId, fehlerId, text) {
     $(fehlerId).textContent = text;
     if (text) $(feldId).setAttribute('aria-invalid', 'true'); else $(feldId).removeAttribute('aria-invalid');
+    wiederStand();
+  }
+  /* A-291.19: «Ich bi scho aagmäldet» steht auf dem Start im Fuss (an der Stelle von «Zrugg», das dort nichts tut) und auf der Teilnahme unter
+     «Name vergeben» und «E-Mail vergeben». Auf dem Start nur ohne gespeicherte Zusage. Auf der Teilnahme auch mit:
+     der Merker kann veraltet sein (auf einem anderen Gerät zurückgezogen und neu angemeldet); ob das Gerät belegt ist, entscheidet die Datenbank.
+     Ohne die Funktion in daten.js fehlt der Knopf. */
+  function wiederStand() {
+    const kann = typeof KK.profilVerbinden === 'function';
+    $('wieder').hidden = !(kann && !stand.gesendet && idx === BILD.start && $('absage').hidden);
+    $('name-wieder').hidden = !(kann && nameVergeben && schluessel($('vorname').value) === nameVergeben);
+    $('email-wieder').hidden = !(kann && emailVergeben && schluessel($('email').value) === emailVergeben);
   }
   /* Prüft die Teilnahme. zeigen = true (Knopf, Enter): Fehler erscheinen am Feld, der Fokus springt ins erste falsche Feld. zeigen = false (Wischen, Randtipp, Pfeiltaste): still. */
   function teilPruefen(zeigen) {
@@ -273,7 +287,8 @@
     $('ueberspringen').hidden = absage || !spiel; $('ueberspringen').disabled = !lauf;
     $('wiitersaege').hidden = absage || !letzte;
     $('umentscheiden').hidden = !absage;
-    $('zurueck').hidden = absage;
+    wiederStand();
+    $('zurueck').hidden = absage || !$('wieder').hidden;
   }
   function aktualisiereWeiter() {
     /* Auf der Teilnahme bleibt der Knopf frei: ein Tipp zeigt, was fehlt, statt stumm gesperrt zu sein (k08-deaktivierte-knoepfe-gov-uk-gegen-baymard). */
@@ -317,7 +332,7 @@
     }
   }
   bilder.concat($('absage')).forEach((b) => b.addEventListener('animationend', (e) => { if (e.target === b) b.classList.remove('gleitet-vor', 'gleitet-zurueck'); }));
-  let letzterZeiger = null, sendet = false, vomSchluss = false;
+  let letzterZeiger = null, sendet = false, ziehtZurueck = false, vomSchluss = false;
   /* A-689 (Vasco 2026-12-08): Wer abgesagt und den Namen geschickt hat, spielt über «Zum Spiel» usser Konkurränz. Rangliste ohne Platz,
      kein Versprechen auf der Einleitung, von der Rangliste geht es nur zurück zur Absage (nie zum Billett). Ob eine Runde zählt, entscheidet die Datenbank (wertung). */
   let ausser = false;
@@ -325,7 +340,7 @@
   /* Vorwärts. still = true kommt von Wischen, Randtipp und Pfeiltaste: dort geht es nur so weit, wie der Ablauf es zulässt, ohne Fehlermeldung, und nie über die Teilnahme. */
   async function weiter(still) {
     clearTimeout(jaWeiter);
-    if (sendet || !$('absage').hidden) return;
+    if (sendet || ziehtZurueck || !$('absage').hidden) return;
     const von = idx;
     if (von === BILD.teil) {
       /* Auf der Teilnahme führt vorwärts nur der Knopf (CEO-Entscheid 2026-11-30): Wischen, Randtipp und Pfeiltaste speichern nie und blättern dort nicht vor. */
@@ -338,6 +353,7 @@
       const schonDa = stand.direkt, zumSchluss = vomSchluss; let abgeschickt = false; vomSchluss = false;
       if (!stand.zugesagt) {
         sendet = true; const gespeichert = await sende(); sendet = false;
+        if (!gespeichert && idx === BILD.teil) vomSchluss = zumSchluss; /* nach einem Fehler führt der nächste Versuch weiter zum Billett zurück */
         if (!gespeichert || idx !== BILD.teil) return;
         abgeschickt = true;
         feiern('gross', letzterZeiger && performance.now() - letzterZeiger.t < 3000 ? letzterZeiger : $('senden'));
@@ -355,7 +371,7 @@
     }
   }
   function zurueck() {
-    if (sendet) return;
+    if (sendet || ziehtZurueck) return;
     if (!$('absage').hidden) { ausser = false; zeige(BILD.zusage); spruch(t('zusage.offen')); return; }
     if (idx === BILD.teil && nameGueltig()) nameUebernehmen();
     if (idx <= 0 || idx === BILD.spiel) return; /* auf dem Spiel gibt es kein Zrugg (Runde 3) */
@@ -421,25 +437,28 @@
   /* ---------------- Bild 5: Teilnahme, erster Teil: Name und E-Mail ---------------- */
   const gleicheListe = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
   const emailFeld = () => $('email').value.trim().toLowerCase();
-  const istGesendet = () => !!stand.gesendet && stand.gesendet.vorname === stand.vorname && gleicheListe(stand.gesendet.begleitung, stand.begleitung) && (stand.gesendet.emailFeld || '') === emailFeld() && !!stand.gesendet.mitglied === $('mitglied').checked;
+  const istGesendet = () => !!stand.gesendet && !stand.gesendet.unklar && !emailNoetig && stand.gesendet.vorname === stand.vorname && gleicheListe(stand.gesendet.begleitung, stand.begleitung) && (stand.gesendet.emailFeld || '') === emailFeld() && !!stand.gesendet.mitglied === $('mitglied').checked;
   /* Beim Start: Hat dieses Gerät schon zugesagt (gespeicherte Id), gilt diese Zusage. Name und Begleiter erscheinen in der Teilnahme (zeige).
      Die E-Mail wird nicht zurückgelesen: das Feld bleibt leer, die gespeicherte Adresse bleibt in der Zusage stehen. */
   function ladeEigene() {
     const z = KK.zugesagt.eigene();
     if (!z) return;
-    stand.gesendet = { vorname: z.vorname, begleitung: z.begleitung.slice(), id: z.id, emailFeld: '', mitglied: z.mitglied === true };
+    stand.gesendet = { vorname: z.vorname, begleitung: z.begleitung.slice(), id: z.id, emailFeld: '', mitglied: z.mitglied === true, unklar: z.unklar === true };
     $('mitglied').checked = z.mitglied === true;
     stand.vorname = z.vorname; stand.personen = z.personen; stand.begleitung = z.begleitung.slice();
-    stand.zugesagt = true; stand.direkt = true; /* Ändern: von der Teilnahme geht es direkt zum Schluss, ohne Spiel */
+    stand.zugesagt = !z.unklar; stand.direkt = true; /* Ändern: von der Teilnahme geht es direkt zum Schluss, ohne Spiel */
   }
   ladeEigene();
   /* Vasco 2026-12-07: Wer über den TFCZ-Link (tfcz=1) kommt, sieht die Mitglied-Frage nicht; die Zusage gilt als Mitglied (kein Gutschein).
      Die Marke kommt nur aus der Adresse, nie aus dem Gerätespeicher; sie steht nach ladeEigene(), das «checked» sonst zurücksetzt. */
-  if (new URLSearchParams(location.search).get('tfcz') === '1') {
+  const tfczLink = new URLSearchParams(location.search).get('tfcz') === '1';
+  function tfczHaken() {
+    if (!tfczLink) return;
     const haken = document.querySelector('.mitglied-haken');
     if (haken) haken.hidden = true;
     $('mitglied').checked = true;
   }
+  tfczHaken();
   function nameUebernehmen() {
     const v = $('vorname').value.trim();
     stand.vorname = v; KK.merkName.setzen(v, ''); /* nur der Vorname; die E-Mail kommt nie in merkName */
@@ -459,7 +478,7 @@
     const frei = emailFreiwillig() && !$('email').value.trim();
     $('email').required = !emailFreiwillig();
     $('email-frei').hidden = !emailFreiwillig();
-    const h = $('email-hinweis'); h.hidden = !frei; h.textContent = frei ? t('email.bekannt') : '';
+    const h = $('email-hinweis'); h.hidden = !frei || stand.gesendet.unklar; h.textContent = !h.hidden ? t('email.bekannt') : '';
   }
   /* Prüfung: beim Abschicken alle Felder; beim Verlassen eines ausgefüllten Felds dieses eine (k06-inline-validieren-beim-verlassen-des-felds);
      steht ein Fehler, wird bei jedem Tastenanschlag neu geprüft, bis er weg ist (k06-fehlerzustand-bei-jedem-tastenanschlag-neu-pruefen).
@@ -515,7 +534,7 @@
 
   var jaWeiter = 0;
   async function schiesse(ziel) {
-    if (besetzt) return;
+    if (besetzt || ziehtZurueck) return;
     besetzt = true;
     if (ziel === 'nein' && aufgegeben && neinTor) { besetzt = false; zeigeAbsage(); return; } /* schon im Tor: Nei führt direkt zur Absage */
     if (ziel === 'nein' && aufgegeben) {
@@ -571,18 +590,55 @@
     story.classList.add('wart-sinkt');
     $('nein-text').textContent = t('zusage.nein2');
   }
-  async function zeigeAbsage() {
-    /* Wer nach einer Zusage Nei wählt, zieht die Zusage zurück (lokal wie live über KK.zusageZurueckziehen({geraet, name})), die Tafel zählt sie nicht mehr.
-       Klappt es nicht (zum Beispiel zu schnell), bleibt die Zusage bestehen und die Absage-Seite sagt es freundlich. */
-    let fehler = ''; const hatteZusage = !!stand.gesendet;
-    if (stand.gesendet) {
-      try {
-        await KK.zusageZurueckziehen({ geraet: KK.geraet(), name: stand.gesendet.vorname });
-        KK.zugesagt.entfernen(stand.gesendet.vorname);
-        stand.gesendet = null; stand.zugesagt = false; stand.direkt = false;
-      } catch (e) { fehler = t('absage.fehler', { fehler: mundart(e.message) }); }
+  /* Der Knopf sagt, dass seine Anfrage läuft («Momänt …»). aria-disabled statt disabled: der Fokus bleibt auf ihm. */
+  const beschaeftigt = (knopf) => knopf.getAttribute('aria-disabled') === 'true';
+  function laeuft(knopf, an) {
+    const e = knopf.querySelector('[data-t]') || knopf;
+    if (an && !e.dataset.ruhe) { e.dataset.ruhe = e.dataset.t; e.dataset.t = 'laeuft'; }
+    if (!an && e.dataset.ruhe) { e.dataset.t = e.dataset.ruhe; delete e.dataset.ruhe; }
+    e.textContent = t(e.dataset.t);
+    if (an) knopf.setAttribute('aria-disabled', 'true'); else knopf.removeAttribute('aria-disabled');
+  }
+  /* Gescheiterter Rückzug: Der Titel sagt, dass die Zusage noch gilt oder die Antwort unklar ist; die Meldung steht gleich unter dem Titel. '' stellt die Absage wieder her. */
+  let absageFehler = '';
+  function zeigeAbsageFehler(meldung) {
+    absageFehler = meldung;
+    const unklar = !!(stand.gesendet && stand.gesendet.unklar);
+    $('absage-fehler').textContent = meldung ? t(unklar ? 'absage.fehler.unklar' : 'absage.fehler', { fehler: mundart(meldung) }) : ''; $('absage-fehler').hidden = !meldung;
+    $('absage').classList.toggle('absage--offen', !!meldung);
+    [['absage-ueber', 'absage.ueber'], ['ta', 'absage.titel']].forEach(([id, k]) => { $(id).dataset.t = !meldung ? k : k + (unklar && id === 'ta' ? '.unklar' : '.offen'); $(id).textContent = t($(id).dataset.t); });
+  }
+  /* Diese Meldungen kommen von der Datenbank selbst: der Rückzug ist sicher nicht gespeichert. Bei allem anderen (Netz weg, Zeitlimit, Fehler 5xx) kann er es sein.
+     Dann gilt die Zusage als unklar: «Ja» führt zur Teilnahme und speichert neu (istGesendet), nach dem Neuladen erscheint kein Billett. */
+  const sicherAbgelehnt = (m) => /^(Das ging zu schnell|Diese Zusage wurde zu oft|Gerätekennung fehlt|Die Eingabe ist ungültig)|\(Fehler 4\d\d\)/.test(m);
+  const ANFRAGE_MS = 12000; /* so lange wartet die Seite auf Rückzug und Verbinden */
+  /* Zieht die Zusage dieses Geräts zurück (lokal wie live über KK.zusageZurueckziehen({geraet, name})), die Tafel zählt sie nicht mehr. Gibt '' oder die Meldung
+     zurück; dann bleibt die Zusage bestehen. Solange die Anfrage läuft (höchstens ANFRAGE_MS), blättert nichts: weiter(), zurueck() und schiesse() fragen
+     ziehtZurueck. Sonst läge die Absage über dem Bild, zu dem man inzwischen gegangen ist. */
+  async function zieheZurueck() {
+    let fehler = '';
+    const zu = (an) => { ziehtZurueck = an; ['zurueck', 'umentscheiden', 'ja', 'nein'].forEach((id) => { $(id).disabled = an; }); laeuft($('weiter'), an); };
+    zu(true); $('weiter').classList.remove('ruft');
+    const ruf = new AbortController(), uhr = setTimeout(() => ruf.abort(), ANFRAGE_MS);
+    const g = stand.gesendet, schonUnklar = !!g.unklar;
+    KK.zugesagt.merkeUnklar(g.vorname, true); /* schon vor der Anfrage: wer die Seite jetzt schliesst, kennt die Antwort auch nicht */
+    try {
+      await KK.zusageZurueckziehen({ geraet: KK.geraet(), name: stand.gesendet.vorname, signal: ruf.signal });
+      KK.zugesagt.entfernen(stand.gesendet.vorname);
+      stand.gesendet = null; stand.zugesagt = false; stand.direkt = false; emailNoetig = false;
+    } catch (e) {
+      fehler = e.message;
+      g.unklar = schonUnklar || !sicherAbgelehnt(fehler); /* eine spätere Ablehnung klärt den ersten Versuch nicht */
+      if (g.unklar) stand.zugesagt = false; else KK.zugesagt.merkeUnklar(g.vorname, false);
     }
-    $('absage-fehler').textContent = fehler; $('absage-fehler').hidden = !fehler;
+    clearTimeout(uhr); zu(false);
+    zeigeAbsageFehler(fehler);
+    return fehler;
+  }
+  async function zeigeAbsage() {
+    if (ziehtZurueck) return; /* Doppeltipp oder Selbstlauf, solange der Rückzug läuft: eine Anfrage genügt */
+    /* Wer nach einer Zusage Nei wählt, zieht die Zusage zurück. Klappt es nicht (zum Beispiel zu schnell), sagt es die Absage-Seite freundlich. */
+    if (stand.gesendet) await zieheZurueck(); else zeigeAbsageFehler('');
     if (!$('absage-name').value) $('absage-name').value = $('vorname').value.trim() || KK.merkName.lesen().vorname;
     absageStand(true); /* Vasco 2026-12-02: «hier muss ich gleich den Namen haben (ohne Mail)», auch nach einer zurückgezogenen Zusage */
     $('s4').hidden = true; $('absage').hidden = false; $('absage').scrollTop = 0;
@@ -593,10 +649,10 @@
      (im Entwurf lokal). Wer vorher zugesagt hatte, sieht das Feld nicht: dort zieht das Nei die Zusage zurück. Der Vorname erscheint nur über textContent. */
   let absageGesendet = KK.absage ? KK.absage.eigene() : '';
   function absageStand(zeigen) {
-    const kann = typeof KK.absageSpeichern === 'function' && zeigen;
-    $('absageform').hidden = !kann || !!absageGesendet;
-    const d = $('absage-danke'); d.hidden = !(kann && absageGesendet); d.textContent = absageGesendet ? t('absage.danke', { name: absageGesendet }) : '';
-    $('absage-spiel').hidden = !(kann && absageGesendet); /* A-689: spielen nur mit Namen */
+    const kann = typeof KK.absageSpeichern === 'function' && zeigen, fertig = !!absageGesendet && !stand.gesendet; /* mit einer Zusage gilt keine Absage */
+    $('absageform').hidden = !kann || fertig;
+    const d = $('absage-danke'); d.hidden = !(kann && fertig); d.textContent = absageGesendet ? t('absage.danke', { name: absageGesendet }) : '';
+    $('absage-spiel').hidden = !(kann && fertig); /* A-689: spielen nur mit Namen */
   }
   $('absage-name').addEventListener('input', () => { if ($('absage-name').hasAttribute('aria-invalid')) feldFehler('absage-name', 'absage-name-fehler', pruefeName($('absage-name').value)); });
   $('absageform').addEventListener('submit', async (ev) => {
@@ -604,10 +660,13 @@
     const v = $('absage-name').value.trim(), f = pruefeName(v);
     feldFehler('absage-name', 'absage-name-fehler', f);
     if (f) { $('absage-name').focus(); return; }
-    const knopf = $('absage-senden'); knopf.disabled = true;
-    try { await KK.absageSpeichern({ geraet: KK.geraet(), name: v }); absageGesendet = v; absageStand(true); reserviere(); $('absage-spiel').scrollIntoView({ block: 'nearest', behavior: reduziert() ? 'auto' : 'smooth' }); } /* A-689: der Knopf zum Spiel kommt ins Bild */
+    const knopf = $('absage-senden'); if (beschaeftigt(knopf)) return; laeuft(knopf, true);
+    /* Der Rückzug ist vorhin gescheitert: zuerst ihn nochmals versuchen. Sonst dankte die Seite, und die Zusage zählte weiter. Die Kennung für die Absage
+       steht erst danach fest (kennungFuer). */
+    if (stand.gesendet && await zieheZurueck()) { laeuft(knopf, false); reserviere(); $('absage').scrollTop = 0; neuStarten($('absage-fehler'), 'ruettelt'); return; }
+    try { await KK.absageSpeichern({ geraet: KK.kennungFuer(v), name: v }); absageGesendet = v; absageStand(true); reserviere(); $('absage-spiel').scrollIntoView({ block: 'nearest', behavior: reduziert() ? 'auto' : 'smooth' }); } /* A-689: der Knopf zum Spiel kommt ins Bild */
     catch (e) { feldFehler('absage-name', 'absage-name-fehler', mundart(e.message)); }
-    knopf.disabled = false;
+    laeuft(knopf, false);
   });
   $('ja').addEventListener('click', () => schiesse('ja'));
   $('nein').addEventListener('click', () => schiesse('nein'));
@@ -634,7 +693,7 @@
     $('vorname').disabled = zu;
     felder.forEach((f) => { f.input.disabled = zu; f.zeile.querySelector('button').disabled = zu; });
     $('mehr').disabled = zu || felder.length >= MAX;
-    $('teil-gesendet').hidden = !stand.gesendet;
+    $('teil-gesendet').hidden = !stand.gesendet || !!stand.gesendet.unklar;
   }
   function feldBauen(wert, fokus) {
     const i = ++feldNr;
@@ -671,17 +730,29 @@
      Die E-Mail geht nur in diesen Aufruf. Ist das Feld leer (Ändern nach dem Neuladen), bleibt die gespeicherte Adresse stehen. */
   async function sende() {
     const knopf = $('senden'); knopf.disabled = true; $('senden-fehler').textContent = '';
-    const id = KK.geraet(), mail = $('email').value.trim();
+    const id = KK.kennungFuer(stand.vorname), mail = $('email').value.trim();
+    /* Name oder E-Mail gehört schon zu einer anderen Zusage: Fehler am Feld, darunter der Weg zurück ins Profil (wiederStand). */
+    const gesperrt = (feldId) => {
+      knopf.disabled = false;
+      if (feldId === 'vorname') nameVergeben = schluessel(stand.vorname); else emailVergeben = schluessel(mail);
+      feldFehler(feldId, feldId === 'vorname' ? 'name-fehler' : 'email-fehler', t(feldId === 'vorname' ? 'name.vergeben' : 'email.vergeben'));
+      $(feldId).focus(); neuStarten($(feldId).closest('.feld'), 'ruettelt'); reserviere(); return false;
+    };
     /* Frage 4 (Vasco 2026-12-02): ein Vorname, den schon ein anderes Gerät zugesagt hat, ist gesperrt; der Hinweis steht rot am Feld. */
-    try { if (KK.nameFrei && !(await KK.nameFrei({ geraet: id, name: stand.vorname }))) throw new Error('Dieser Name ist schon vergeben.'); } catch (e) { if (e.message === 'Dieser Name ist schon vergeben.') { knopf.disabled = false; nameVergeben = schluessel(stand.vorname); feldFehler('vorname', 'name-fehler', t('name.vergeben')); $('vorname').focus(); neuStarten($('vorname').closest('.feld'), 'ruettelt'); reserviere(); return false; } }
+    try { if (KK.nameFrei && !(await KK.nameFrei({ geraet: id, name: stand.vorname }))) throw new Error('Dieser Name ist schon vergeben.'); } catch (e) { if (e.message === 'Dieser Name ist schon vergeben.') return gesperrt('vorname'); }
     try {
       await KK.zusageSpeichern({ geraet: id, name: stand.vorname, email: mail || undefined, begleitung: stand.begleitung, mitglied: $('mitglied').checked, sprache: T.sprache() });
     } catch (e) {
+      if (e.message === 'Dieser Name ist schon vergeben.') return gesperrt('vorname');
+      if (e.message === 'Diese E-Mail ist schon angemeldet.') return gesperrt('email');
       knopf.disabled = false;
-      if (e.message === 'Diese E-Mail ist schon angemeldet.') { emailVergeben = schluessel(mail); feldFehler('email', 'email-fehler', t('email.vergeben')); $('email').focus(); neuStarten($('email').closest('.feld'), 'ruettelt'); return false; }
+      if (e.message === 'Die Zusage braucht eine E-Mail.') {
+        emailNoetig = true; emailStand(); teilStand();
+        feldFehler('email', 'email-fehler', pruefeEmail('')); $('email').focus(); neuStarten($('email').closest('.feld'), 'ruettelt'); reserviere(); return false;
+      }
       $('senden-fehler').textContent = mundart(e.message); return false;
     }
-    knopf.disabled = false; emailVergeben = '';
+    knopf.disabled = false; emailVergeben = ''; emailNoetig = false;
     if (stand.gesendet && stand.gesendet.vorname !== stand.vorname) KK.zugesagt.entfernen(stand.gesendet.vorname);
     stand.gesendet = { vorname: stand.vorname, begleitung: stand.begleitung.slice(), id, emailFeld: mail.toLowerCase(), mitglied: $('mitglied').checked };
     stand.direkt = true; stand.zugesagt = true; absageGesendet = ''; /* wer zusagt, hat nicht mehr abgesagt (daten.js löscht die Absage des Geräts) */
@@ -689,6 +760,74 @@
     emailStand(); sperreTeilnahme();
     return true;
   }
+
+  /* ---------------- Schon angemeldet: mit dem Vornamen zurück ins Profil (A-291.19, Vasco 2026-12-24) ----------------
+     Ein Fenster für alle drei Einstiege (Start, «Name vergeben», «E-Mail vergeben»). Nach Erfolg gilt derselbe Stand wie nach dem Neuladen
+     (ladeEigene), dann erscheint das Billett. Die Namen erscheinen nur über textContent und value. */
+  const wiederFenster = $('wieder-fenster');
+  let wiederFehler = '', wiederRuf = null; /* AbortController der laufenden Anfrage */
+  const wiederAbbrechen = () => { const r = wiederRuf; wiederRuf = null; if (r) r.abort(); };
+  wiederFenster.addEventListener('close', () => { if (!wiederFenster.open) wiederAbbrechen(); });
+  function zeigeWiederFehler(schluesselText) {
+    wiederFehler = schluesselText;
+    feldFehler('wieder-name', 'wieder-fehler', schluesselText ? t(schluesselText, { max: NAME_MAX }) : '');
+    $('wieder-neu').hidden = schluesselText !== 'wieder.unbekannt';
+  }
+  function oeffneWieder(knopf, name) {
+    if (sendet) return;
+    knopf.focus({ preventScroll: true }); /* Safari gibt einem angetippten Knopf keinen Fokus; so kehrt er beim Schliessen hierher zurück */
+    wiederAbbrechen(); laeuft($('wieder-senden'), false);
+    $('wieder-name').value = name || ''; zeigeWiederFehler('');
+    wiederFenster.showModal(); $('wieder-name').focus();
+  }
+  function profilUebernehmen(z) {
+    const alt = KK.zugesagt.eigene(); if (alt) KK.zugesagt.entfernen(alt.vorname);
+    KK.zugesagt.setzen(z.vorname, 1 + z.begleitung.length, z.begleitung, KK.geraet(), z.mitglied);
+    KK.merkName.setzen(z.vorname, '');
+    nameVergeben = ''; emailVergeben = ''; emailNoetig = false; absageGesendet = ''; ausser = false; vomSchluss = false; neinTor = false;
+    ladeEigene(); tfczHaken();
+    /* Felder der Teilnahme: der Stand des Profils ersetzt, was hier schon getippt war. */
+    $('vorname').value = z.vorname; $('email').value = ''; $('senden-fehler').textContent = '';
+    fuelleBegleitung(z.begleitung); stand.felderGefuellt = true;
+    feldFehler('vorname', 'name-fehler', ''); feldFehler('email', 'email-fehler', ''); emailStand();
+  }
+  $('wieder').addEventListener('click', (e) => oeffneWieder(e.currentTarget, ''));
+  $('name-wieder').addEventListener('click', (e) => oeffneWieder(e.currentTarget, $('vorname').value.trim()));
+  $('email-wieder').addEventListener('click', (e) => oeffneWieder(e.currentTarget, '')); /* der getippte Name ist hier frei, also sicher nicht der gesuchte */
+  $('wieder-zu').addEventListener('click', () => wiederFenster.close());
+  $('wieder-name').addEventListener('input', () => { if (wiederFehler) zeigeWiederFehler(''); });
+  $('wieder-neu').addEventListener('click', () => {
+    const name = $('wieder-name').value.trim();
+    wiederFenster.close();
+    if (idx === BILD.teil) return;
+    if (!$('vorname').value) $('vorname').value = name;
+    zeige(BILD.teil);
+  });
+  $('wieder-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const knopf = $('wieder-senden'), name = $('wieder-name').value.trim();
+    if (beschaeftigt(knopf)) return;
+    const melde = (f) => { zeigeWiederFehler(f); $('wieder-name').focus(); neuStarten($('wieder-name').closest('.feld'), 'ruettelt'); };
+    if (!name) { melde('name.fehlt'); return; }
+    if (name.length > NAME_MAX) { melde('name.lang'); return; }
+    laeuft(knopf, true);
+    /* Der Kandidat wird erst zur Kennung dieses Geräts, wenn die Antwort da und das Fenster noch offen ist. Sonst (Esc, Kreuz, Netz weg, 12 s ohne
+       Antwort, neu geladen) verfällt er, auch wenn die Datenbank ihn schon verbunden hat: man bleibt, wo man war. */
+    const ruf = wiederRuf = new AbortController(), kandidat = KK.neueKennung();
+    const uhr = setTimeout(() => ruf.abort(), ANFRAGE_MS);
+    let z = null, fehler = 'wieder.unbekannt';
+    try { z = await KK.profilVerbinden({ geraet: kandidat, name, bisher: KK.kennungFuer(name), signal: ruf.signal }); }
+    catch (e) { const f = FEHLER[e.message]; fehler = f === 'fe.schnell' ? 'wieder.zuviel' : f === 'fe.verbindung' || f === 'wieder.belegt' || f === 'fe.geraet' ? f : 'wieder.fehler'; }
+    clearTimeout(uhr);
+    if (ruf !== wiederRuf || !wiederFenster.open) return;
+    wiederRuf = null;
+    laeuft(knopf, false);
+    if (!z) { melde(fehler); return; }
+    KK.geraetUebernehmen(kandidat);
+    profilUebernehmen(z);
+    wiederFenster.close(); /* zuerst schliessen: close() gibt den Fokus an den Knopf zurück, zeige() setzt ihn danach auf den Titel */
+    zeige(BILD.schluss, true, true); /* still wie beim Direktstart: kein Gleiten, kein Fokusrahmen am Titel */
+  });
 
   /* ---------------- Termin (Kalender steht auf dem Schlussbild) ---------------- */
   function falte(zeile) {
@@ -1250,6 +1389,7 @@
   /* Setzt alle Texte, auch die per Skript gesetzten, in der gewählten Sprache neu. */
   function sprachtexte() {
     T.anwenden(); googleLink(); fristTexte();
+    if (absageFehler) zeigeAbsageFehler(absageFehler);
     if (absageGesendet) $('absage-danke').textContent = t('absage.danke', { name: absageGesendet });
     if (vonName) $('von').textContent = t('von', { name: vonName });
     $('nein-text').textContent = t(aufgegeben ? 'zusage.nein2' : 'zusage.nein');
@@ -1261,6 +1401,7 @@
     if (letztePersonen !== null) $('tafel-text').textContent = t(letztePersonen === 1 ? 'tafel.eine' : 'tafel.viele');
     if (!$('rang').hidden) rangHinweis();
     if (idx === BILD.teil) { aktualisiereBegleitung(false); emailStand(); ['vorname', 'email'].forEach((f) => { if ($(f).hasAttribute('aria-invalid')) feldFehler(f, f === 'vorname' ? 'name-fehler' : 'email-fehler', (f === 'vorname' ? pruefeVorname : pruefeEmail)($(f).value)); }); }
+    if (wiederFehler) zeigeWiederFehler(wiederFehler);
     if (window.__billett) window.__billett();
     passe();
   }
@@ -1343,8 +1484,8 @@
   /* Vasco 2026-12-07: «wenn die Leute dann wieder die Seite mal besuchen … sie müssen dann beim Ticket immer landen». Wer auf diesem Gerät eine Zusage gespeichert hat
      (ladeEigene, kk12.zugesagt mit Id), landet direkt auf dem Schluss mit dem Billett, am normalen und am TFCZ-Link (F4: die gespeicherte Zusage samt Gutschein).
      Ruhig (F1): kein Startknall, kein Gleiten, plakat.js druckt den Abriss nicht (window.__direktStart). Zrugg wie heute (F2), keine neue Datenbankabfrage (F3).
-     Wer abgesagt hat, nichts gespeichert hat oder mit Nei zurückgezogen hat, hat keine Id und startet bei s1 mit Knall. */
-  if (stand.gesendet && stand.gesendet.id) {
+     Wer abgesagt hat, nichts gespeichert hat oder mit Nei zurückgezogen hat, hat keine Id und startet bei s1 mit Knall; ebenso nach einem Rückzug ohne klare Antwort (unklar). */
+  if (stand.gesendet && stand.gesendet.id && !stand.gesendet.unklar) {
     window.__direktStart = true; /* steht schon im Kopf der Seite (index.html), weil plakat.js vor diesem Block läuft, sobald daten-supabase.js erst nach dem Laden bereit ist */
     zeige(BILD.schluss, true, true); /* still: kein Gleiten, kein Fokusrahmen am Titel (der Fokus bleibt für Vorleseprogramme, ohne Tipp wäre der Rahmen sonst immer da) */
   } else {

@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="plakat.css">
 <!-- Direktstart (A-291.16, Vasco 2026-12-07): Hat dieses Gerät eine Zusage gespeichert (kk12.zugesagt mit Id), bleibt s1 von Anfang an weg und s8 steht im ersten gemalten Bild;
      spiel.js nimmt die Klasse beim Start wieder weg. __direktStart sagt plakat.js gleich, dass der Abriss nicht gedruckt wird (spiel.js wartet auf KKBereit, plakat.js läuft vorher). Liest nur den Gerätespeicher, wie daten.js eigene(). -->
-<script>(function(){try{var a=JSON.parse(localStorage.getItem("kk12.zugesagt")||"{}");for(var k in a){if(a[k]&&a[k].id){document.documentElement.classList.add("direkt");window.__direktStart=true;break;}}}catch(e){}})();</script>
+<script>(function(){try{var a=JSON.parse(localStorage.getItem("kk12.zugesagt")||"{}");for(var k in a){if(a[k]&&a[k].id&&!a[k].unklar){document.documentElement.classList.add("direkt");window.__direktStart=true;break;}}}catch(e){}})();</script>
 <style>html.direkt #s1{display:none}html.direkt .story__fuss{visibility:hidden}</style>
 <!-- Die ersten drei Fotos der Bahn laden früh: sie stehen da, sobald jemand zu Käsekick blättert (Runde 3). -->
 <link rel="preload" as="image" href="fotos/bahn-08.webp">
@@ -210,13 +210,13 @@ am 29. Januar in Züri</p>
     <section class="bild bild--text plakat plakat--absage" id="absage" data-teil="absage" aria-labelledby="ta" hidden>
       <div class="bild__text">
         <div class="kopfgruppe">
-          <p class="ueberzeile" data-t="absage.ueber">Abpfiff</p>
-          <h2 id="ta" class="titel" data-t="absage.titel">Schad. Ich bi am Bode.</h2>
+          <p class="ueberzeile" id="absage-ueber" data-t="absage.ueber">Abpfiff</p>
+          <h2 id="ta" class="titel" data-t="absage.titel" aria-describedby="absage-fehler">Schad. Ich bi am Bode.</h2>
+          <p class="feld__fehler" id="absage-fehler" role="alert" hidden></p>
         </div>
         <div class="foto-frei"><img class="foto foto--absage" loading="lazy" decoding="sync" src="fotos/absage-traurig.webp" width="560" height="995" alt="Vasco neigt de Chopf und luegt truurig, mit emene schwarze Plüschvogel um de Hals." data-ta-alt="absage.foto@alt"></div>
         <div class="gruppe">
-          <p class="t-lead" data-t="absage.lead">Ich hät dich so gern debi gha. Schriib din Name ane, dänn weiss ich, wer mich im Stich laht.</p>
-          <p class="hinweis" id="absage-fehler" role="status" hidden></p>
+          <p class="t-lead" id="absage-lead" data-t="absage.lead">Ich hät dich so gern debi gha. Schriib din Name ane, dänn weiss ich, wer mich im Stich laht.</p>
         </div>
         <!-- Runde 3 (Vasco 2026-12-01): eine Absage ohne vorherige Zusage lässt sich mit dem Vornamen abschicken. Freiwillig, ohne E-Mail, nur lokal (daten.js). Die Hauptaktion der Seite bleibt «Ich han mer's anders überleit» im Fuss. -->
         <form class="felder absage__form" id="absageform" novalidate hidden>
@@ -246,11 +246,13 @@ am 29. Januar in Züri</p>
           <div class="feld feld--breit">
             <span class="feld__eingabe"><input id="vorname" name="vorname" type="text" required autocomplete="given-name" maxlength="40" aria-describedby="name-fehler"><label for="vorname"><span data-t="name.vorname">Din Vorname</span></label></span>
             <p class="feld__fehler" id="name-fehler" aria-live="polite"></p>
+            <p class="mehr-zeile"><button class="btn btn--zwei" type="button" id="name-wieder" aria-haspopup="dialog" data-t="wieder.knopf" hidden>Ich bi scho aagmäldet</button></p>
           </div>
           <div class="feld feld--breit">
             <span class="feld__eingabe"><input id="email" name="email" type="email" inputmode="email" required autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" aria-describedby="email-hinweis email-fehler"><label for="email"><span data-t="email.label">Dini E-Mail</span> <span class="feld__frei" id="email-frei" data-t="feld.freiwillig" hidden>freiwillig</span></label></span>
             <p class="feld__hinweis" id="email-hinweis" hidden></p>
             <p class="feld__fehler" id="email-fehler" aria-live="polite"></p>
+            <p class="mehr-zeile"><button class="btn btn--zwei" type="button" id="email-wieder" aria-haspopup="dialog" data-t="wieder.knopf" hidden>Ich bi scho aagmäldet</button></p>
           </div>
           <!-- Mitglied TFCZ (Vasco 2026-12-02): einmal je Zusage, nur die Frage ohne Begründung. Angekreuzt gibt es keinen Gutschein, auch nicht für die Begleitung; das Gwünnspiel gilt trotzdem. -->
           <label class="mitglied-haken" for="mitglied"><input id="mitglied" name="mitglied" type="checkbox"><span data-t="mitglied.label">Ich bi Mitglied im TFCZ</span></label>
@@ -372,12 +374,32 @@ am 29. Januar in Züri</p>
     <div class="lichtkasten__fuss"><p class="lichtkasten__titel"></p><p class="lichtkasten__zaehler t-data"></p></div>
   </dialog>
 
+  <!-- A-291.19 (Vasco 2026-12-24): «ich bin schon angemeldet», mit dem Vornamen zurück ins Profil. Fenster aus dem Kern (.fenster), in Creme wie die Teilnahme. -->
+  <dialog class="fenster wieder" id="wieder-fenster" aria-labelledby="wieder-titel">
+    <div class="fenster__kopf">
+      <h2 class="titel" id="wieder-titel" data-t="wieder.titel">Zrugg zu dim Billett</h2>
+      <button class="btn btn--symbol fenster__zu" type="button" id="wieder-zu" aria-label="Schliesse" data-ta-aria-label="kasten.zu"><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <form class="felder" id="wieder-form" novalidate>
+      <p id="wieder-text" data-t="wieder.text">Gib de Vorname ii, wo du bi de Aamäldig gschribe hesch.</p>
+      <div class="feld feld--breit">
+        <span class="feld__eingabe"><input id="wieder-name" name="vorname" type="text" required autocomplete="given-name" maxlength="40" aria-describedby="wieder-text wieder-fehler"><label for="wieder-name"><span data-t="name.vorname">Din Vorname</span></label></span>
+        <p class="feld__fehler" id="wieder-fehler" aria-live="polite"></p>
+      </div>
+      <div class="wieder__tat">
+        <button class="btn" type="submit" id="wieder-senden" data-t="wieder.senden">Billett zeige</button>
+        <button class="btn btn--zwei" type="button" id="wieder-neu" data-t="wieder.neu" hidden>Jetzt aamälde</button>
+      </div>
+    </form>
+  </dialog>
+
   <canvas class="konfetti" id="konfetti" aria-hidden="true"></canvas>
 
   <!-- Fuss: links «Zrugg», rechts die eine Hauptaktion. Auf der Einleitung des Spiels ist der Fuss leer (die Hauptaktion «Abgmacht» liegt in der Mitte der Seite); in der laufenden Runde steht rechts «Überspringe» als Textlink. -->
   <footer class="story__fuss">
     <div class="fuss__knoepfe">
       <button class="btn btn--still" type="button" id="zurueck"><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg><span data-t="zurueck">Zrugg</span></button>
+      <button class="btn btn--still" type="button" id="wieder" aria-haspopup="dialog" hidden><span class="wieder__lang" data-t="wieder.knopf">Ich bi scho aagmäldet</span><span class="wieder__kurz" data-t="wieder.kurz">Bi aagmäldet</span></button>
       <div class="fuss__haupt">
         <button class="btn" type="button" id="weiter"><span data-t="weiter">Witer</span><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
         <button class="btn" type="button" id="senden" data-t="schluss.senden" hidden>Zuesag abschicke</button>
